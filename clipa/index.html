@@ -486,7 +486,7 @@ vid.addEventListener('play', () => { $('play').textContent = '⏸'; if (!playing
 ['pause', 'ended'].forEach(e => vid.addEventListener(e, () => { $('play').textContent = '▶'; redraw(); }));
 ['seeked', 'timeupdate', 'loadeddata'].forEach(e => vid.addEventListener(e, redraw));
 addEventListener('resize', fitStage);
-new ResizeObserver(fitStage).observe($('holder'));
+new (window.ResizeObserver || class { observe(){} unobserve(){} disconnect(){} })(fitStage).observe($('holder'));
 
 const togglePlay = () => { vid.paused ? vid.play().catch(() => {}) : vid.pause(); };
 $('play').onclick = togglePlay;
@@ -928,48 +928,82 @@ function waitSeek(video, time) {
   });
 }
 
+/* ================= Exportação MP4 (igual ao Moldurar) =================
+   Antes: gravava em tempo real com MediaRecorder — no Chrome do
+   Samsung ele não grava MP4 (saía WebM), a legenda travava junto
+   com o vídeo e não dava para ver o andamento direito.
+   Agora, em 2 etapas, com progresso e tempo o tempo todo:
+   1) Renderiza quadro a quadro (30 fps): posiciona o vídeo em
+      cada instante, desenha o quadro + legenda por cima e captura.
+      Não depende do vídeo "tocar", então a legenda não trava e a
+      tela continua respondendo (dá para cancelar).
+   2) FFmpeg.wasm (o mesmo do Moldurar Vídeos) junta o vídeo
+      renderizado com o áudio original e codifica em MP4 de
+      verdade (H.264 + AAC), corrigindo o relógio da gravação.
+   Se o FFmpeg não carregar (sem internet, por exemplo), entrega
+   a gravação da etapa 1 como reserva, com o nome certo. */
+let ffmpegClipa = null, ffmpegFetch = null, ffmpegProg = null;
+function loadScriptClipa(src) {
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src; el.onload = resolve;
+    el.onerror = () => reject(new Error('Não foi possível baixar o FFmpeg.'));
+    document.head.appendChild(el);
+  });
+}
+async function loadFFmpegClipa() {
+  if (ffmpegClipa) return ffmpegClipa;
+  if (!window.FFmpeg) await loadScriptClipa('https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js');
+  const { createFFmpeg, fetchFile } = window.FFmpeg;
+  ffmpegClipa = createFFmpeg({
+    log: false,
+    ...(typeof SharedArrayBuffer === 'undefined'
+      ? { corePath: 'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js' } : {}),
+    progress: p => { if (ffmpegProg) ffmpegProg(Math.min(1, Math.max(0, p.ratio || 0))); }
+  });
+  await ffmpegClipa.load();
+  ffmpegFetch = fetchFile;
+  return ffmpegClipa;
+}
+const fmtClock = s => {
+  s = Math.max(0, Math.round(s));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+
 $('exportBtn').onclick = async () => {
   if (state.busy) return;
   if (!state.file) return toast('Selecione um vídeo ou áudio antes de exportar.', true);
   if (!state.lines.length) return toast('Adicione ou gere as legendas antes de exportar.', true);
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream)
-    return toast('Este navegador não oferece gravação de vídeo. Use Safari atualizado ou outro navegador com suporte a MP4.', true);
+    return toast('Este navegador não oferece gravação de vídeo. Use o Chrome atualizado.', true);
 
-  // MP4 quando o navegador grava MP4 de verdade; senão WebM com
-  // nome e tipo corretos (nunca WebM disfarçado de .mp4). No
-  // Chrome do Android/Samsung o MP4 nem sempre existe — sem esta
-  // reserva o botão simplesmente não exportava nada.
   const mime = [
-    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-    'video/mp4;codecs=avc1',
-    'video/mp4',
-    'video/webm;codecs=vp9,opus',
-    'video/webm;codecs=vp8,opus',
-    'video/webm'
+    'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm',
+    'video/mp4;codecs=avc1', 'video/mp4'
   ].find(type => MediaRecorder.isTypeSupported(type));
-  const isMp4 = !!mime && mime.startsWith('video/mp4');
-  const ext = isMp4 ? 'mp4' : 'webm';
-
-  if (!mime) {
-    return toast('Este navegador não grava vídeo (sem MediaRecorder). Tente no Chrome atualizado.', true);
-  }
+  if (!mime) return toast('Este navegador não grava vídeo (sem MediaRecorder). Tente no Chrome atualizado.', true);
+  const recExt = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
 
   setExporting(true);
   keepAwake(true);
-  const job = { cancelled: false, recorder: null, raf: 0, stream: null, exportVideo: null, audioContext: null, audioSource: null };
+  const job = { cancelled: false, recorder: null, stream: null, exportVideo: null };
   activeExport = job;
   let chunks = [];
   let stopResolve;
   const stopped = new Promise(resolve => stopResolve = resolve);
+  const t0 = Date.now();
+  const showProg = (frac, msg) => {
+    $('expFill').style.width = (Math.min(1, frac) * 100).toFixed(1) + '%';
+    $('expMsg').textContent = msg;
+  };
 
   try {
     await ensureFonts();
+    showProg(0, 'Preparando exportação MP4…');
 
-    // Um segundo elemento de vídeo é usado exclusivamente na exportação.
-    // O usuário pode continuar pausando, avançando e voltando no preview normalmente.
     const exportVideo = document.createElement('video');
     job.exportVideo = exportVideo;
-    exportVideo.muted = false;
+    exportVideo.muted = true;
     exportVideo.playsInline = true;
     exportVideo.preload = 'auto';
     exportVideo.src = URL.createObjectURL(state.file);
@@ -978,134 +1012,153 @@ $('exportBtn').onclick = async () => {
 
     await waitMedia(exportVideo, 'loadedmetadata');
     await waitMedia(exportVideo, 'canplay');
+    const duration = exportVideo.duration || state.dur || 0;
+    if (!duration || !isFinite(duration)) throw new Error('Não consegui ler a duração do vídeo.');
 
-    // Áudio sem vídeo exporta em 1080x1920 com fundo degradê.
     const sourceW = state.hasVideo ? Math.max(2, exportVideo.videoWidth || state.vw) : 1080;
     const sourceH = state.hasVideo ? Math.max(2, exportVideo.videoHeight || state.vh) : 1920;
-    // Teto 1080p de verdade: lado maior até 1920, menor até 1080.
-    // (Antes um vídeo vertical 1080x1920 saía 608x1080.)
     const scale = Math.min(1, 1920 / Math.max(sourceW, sourceH), 1080 / Math.min(sourceW, sourceH));
     const W = Math.max(2, Math.round(sourceW * scale / 2) * 2);
     const H = Math.max(2, Math.round(sourceH * scale / 2) * 2);
     const fps = 30;
+    const totalFrames = Math.max(1, Math.ceil(duration * fps));
 
-    // Resolução original, sem redução artificial para 1920 px.
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Não foi possível criar o canvas de exportação.');
 
-    const videoStream = canvas.captureStream(fps);
-    job.stream = videoStream;
+    const drawBg = () => {
+      if (state.hasVideo) { ctx.drawImage(exportVideo, 0, 0, W, H); return; }
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#1b2540'); g.addColorStop(1, '#0b0d12');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    };
+    const drawAt = t => { drawBg(); if (S.show) drawCaps(ctx, W, H, t, S); };
 
-    // O áudio vem do vídeo independente, não do preview.
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      const audioContext = new AudioCtx();
-      job.audioContext = audioContext;
-      const source = audioContext.createMediaElementSource(exportVideo);
-      job.audioSource = source;
-      const destination = audioContext.createMediaStreamDestination();
-      source.connect(destination);
-      destination.stream.getAudioTracks().forEach(track => videoStream.addTrack(track));
-      if (audioContext.state === 'suspended') await audioContext.resume();
-    }
-
-    // Bitrate proporcional à resolução, com limite para evitar arquivos absurdos.
+    /* Etapa 1: renderizar quadro a quadro. captureStream(0) +
+       requestFrame() captura só o quadro desenhado, sem depender
+       do relógio do vídeo tocando. */
+    const stream = canvas.captureStream(0);
+    job.stream = stream;
+    const track = stream.getVideoTracks()[0];
+    const canStep = track && typeof track.requestFrame === 'function';
     const pixels = W * H;
-    const videoBitrate = Math.max(6000000, Math.min(16000000, Math.round(pixels * fps * 0.075)));
-    const recorder = new MediaRecorder(videoStream, {
+    const recorder = new MediaRecorder(stream, {
       mimeType: mime,
-      videoBitsPerSecond: videoBitrate,
-      audioBitsPerSecond: 256000
+      videoBitsPerSecond: Math.max(6000000, Math.min(16000000, Math.round(pixels * fps * 0.09)))
     });
     job.recorder = recorder;
-
-    recorder.ondataavailable = event => {
-      if (event.data && event.data.size) chunks.push(event.data);
-    };
-    recorder.onerror = event => {
-      console.error('MediaRecorder:', event.error || event);
-      if (activeExport === job) job.cancelled = true;
-    };
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onerror = e => { console.error('MediaRecorder:', e.error || e); job.cancelled = true; };
     recorder.onstop = () => stopResolve();
 
     await waitSeek(exportVideo, 0);
-    exportVideo.playbackRate = 1;
-
-    const drawFrame = () => {
-      if (job.cancelled) return;
-      try {
-        drawBg(ctx, W, H);
-        if (S.show) drawCaps(ctx, W, H, exportVideo.currentTime, S);
-      } catch (error) {
-        console.error('Frame de exportação:', error);
-      }
-      const progress = exportVideo.duration ? Math.min(1, exportVideo.currentTime / exportVideo.duration) : 0;
-      $('expFill').style.width = (progress * 100).toFixed(1) + '%';
-      $('expMsg').textContent = `Exportando ${ext.toUpperCase()} · ${Math.round(progress * 100)}% · ${W}×${H}`;
-      if (!job.cancelled && !exportVideo.ended) job.raf = requestAnimationFrame(drawFrame);
-    };
-
-    // Primeiro frame antes de iniciar o gravador evita tela preta no começo.
-    const drawBg = (c2, w2, h2) => {
-      if (state.hasVideo) { c2.drawImage(exportVideo, 0, 0, w2, h2); return; }
-      const g = c2.createLinearGradient(0, 0, w2, h2);
-      g.addColorStop(0, '#1b2540'); g.addColorStop(1, '#0b0d12');
-      c2.fillStyle = g; c2.fillRect(0, 0, w2, h2);
-    };
-    drawBg(ctx, W, H);
-    if (S.show) drawCaps(ctx, W, H, 0, S);
-
+    drawAt(0);
+    const recStart = performance.now();
     recorder.start(1000);
-    $('expMsg').textContent = `Exportando ${ext.toUpperCase()} · 0% · ${W}×${H}`;
-    await exportVideo.play();
 
-    await new Promise((resolve, reject) => {
-      const check = () => {
-        if (job.cancelled) return resolve();
-        if (exportVideo.ended) return resolve();
-        if (recorder.state === 'inactive') return reject(new Error('A gravação foi interrompida inesperadamente.'));
-        setTimeout(check, 100);
-      };
-      job.raf = requestAnimationFrame(drawFrame);
-      check();
-    });
-
-    exportVideo.pause();
-    cancelAnimationFrame(job.raf);
+    if (canStep) {
+      for (let i = 0; i < totalFrames; i++) {
+        if (job.cancelled) break;
+        const t = Math.min(duration - 0.001, i / fps);
+        try { await waitSeek(exportVideo, t); } catch (_) { /* quadro repetido é melhor que travar */ }
+        drawAt(t);
+        track.requestFrame();
+        if (i % 5 === 0 || i === totalFrames - 1) {
+          const frac = (i + 1) / totalFrames;
+          const elapsed = (Date.now() - t0) / 1000;
+          const eta = frac > 0.02 ? elapsed / frac - elapsed : 0;
+          showProg(frac * 0.7,
+            `Renderizando legendas · ${Math.round(frac * 100)}% · quadro ${i + 1}/${totalFrames} · ${fmtClock(elapsed)}${eta ? ' · faltam ~' + fmtClock(eta) : ''}`);
+          await new Promise(r => setTimeout(r, 0)); /* deixa a barra pintar */
+        }
+      }
+    } else {
+      /* Reserva sem requestFrame: toca e desenha em tempo real. */
+      exportVideo.muted = true;
+      await exportVideo.play();
+      await new Promise(resolve => {
+        const tick = () => {
+          if (job.cancelled || exportVideo.ended) return resolve();
+          drawAt(exportVideo.currentTime);
+          const frac = Math.min(1, exportVideo.currentTime / duration);
+          showProg(frac * 0.7, `Renderizando legendas · ${Math.round(frac * 100)}% · ${fmtClock((Date.now() - t0) / 1000)}`);
+          requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      exportVideo.pause();
+    }
+    const recWall = (performance.now() - recStart) / 1000;
     if (recorder.state !== 'inactive') recorder.stop();
     await stopped;
+    if (job.cancelled) { toast('Exportação cancelada.'); return; }
 
-    if (job.cancelled) {
-      toast('Exportação cancelada.');
-    } else {
-      const blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
-      if (blob.size < 10000) throw new Error('O vídeo gerado ficou vazio ou incompleto.');
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'clipa-video-com-legendas.' + ext;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      toast(`${ext.toUpperCase()} exportado em ${W}×${H} a 30 fps.` + (isMp4 ? '' : ' Este navegador não grava MP4; o WebM abre no celular e nas redes.'));
+    const recBlob = new Blob(chunks, { type: recExt === 'mp4' ? 'video/mp4' : 'video/webm' });
+    if (recBlob.size < 10000) throw new Error('O vídeo renderizado ficou vazio ou incompleto.');
+
+    /* Etapa 2: FFmpeg junta com o áudio original e faz o MP4. */
+    let outBlob = null;
+    try {
+      showProg(0.72, 'Carregando o FFmpeg para gerar o MP4…');
+      const ff = await loadFFmpegClipa();
+      const origExt = (state.file.name.match(/\.(mp4|mov|webm|mkv|mp3|wav|m4a|ogg|aac)$/i) || [, 'mp4'])[1].toLowerCase();
+      ff.FS('writeFile', 'cap.' + recExt, await ffmpegFetch(recBlob));
+      ff.FS('writeFile', 'orig.' + origExt, await ffmpegFetch(state.file));
+      /* A gravação quadro a quadro dura o tempo de renderizar, não
+         o tempo do vídeo: setpts recoloca cada quadro no seu
+         instante (duração alvo / duração gravada). */
+      const factor = Math.max(0.05, Math.min(20, duration / Math.max(0.1, recWall)));
+      ffmpegProg = r => showProg(0.72 + r * 0.28,
+        `Gerando MP4 (H.264 + áudio) · ${Math.round(r * 100)}% · ${fmtClock((Date.now() - t0) / 1000)}`);
+      await ff.run(
+        '-i', 'cap.' + recExt,
+        '-i', 'orig.' + origExt,
+        '-map', '0:v:0', '-map', '1:a?',
+        '-vf', `setpts=PTS*${factor.toFixed(6)},fps=${fps}`,
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac', '-b:a', '160k',
+        '-t', duration.toFixed(3),
+        '-movflags', '+faststart',
+        'saida.mp4'
+      );
+      ffmpegProg = null;
+      const data = ff.FS('readFile', 'saida.mp4');
+      outBlob = new Blob([data.buffer], { type: 'video/mp4' });
+      ['cap.' + recExt, 'orig.' + origExt, 'saida.mp4'].forEach(f => { try { ff.FS('unlink', f); } catch (_) {} });
+      if (outBlob.size < 10000) outBlob = null;
+    } catch (e) {
+      console.error('FFmpeg:', e);
+      ffmpegProg = null;
+      outBlob = null;
     }
+
+    const finalBlob = outBlob || recBlob;
+    const ext = outBlob ? 'mp4' : recExt;
+    const url = URL.createObjectURL(finalBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'clipa-video-com-legendas.' + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    showProg(1, `Pronto · ${W}×${H} · ${fmtClock((Date.now() - t0) / 1000)}`);
+    toast(outBlob
+      ? `MP4 exportado em ${W}×${H} a 30 fps, com áudio e legendas.`
+      : `Exportado em ${ext.toUpperCase()} (o FFmpeg não carregou para converter em MP4; confira a internet e tente de novo).`);
   } catch (error) {
     console.error(error);
     toast('Falha na exportação: ' + (error.message || error), true);
     try {
       if (job.recorder && job.recorder.state !== 'inactive') job.recorder.stop();
-      await Promise.race([stopped, new Promise(resolve => setTimeout(resolve, 1500))]);
+      await Promise.race([stopped, new Promise(r => setTimeout(r, 1500))]);
     } catch (_) {}
   } finally {
-    cancelAnimationFrame(job.raf);
     try { if (job.exportVideo) job.exportVideo.pause(); } catch (_) {}
-    try { job.stream?.getTracks().forEach(track => track.stop()); } catch (_) {}
-    try { job.audioSource?.disconnect(); } catch (_) {}
-    try { await job.audioContext?.close(); } catch (_) {}
+    try { job.stream?.getTracks().forEach(t => t.stop()); } catch (_) {}
     if (job.exportVideo) {
       const oldUrl = job.exportVideo.src;
       job.exportVideo.removeAttribute('src');
@@ -1122,8 +1175,20 @@ $('exportBtn').onclick = async () => {
 };
 
 addEventListener('beforeunload', e => { if (state.busy) { e.preventDefault(); e.returnValue = ''; } });
+/* GitHub Pages não manda COOP/COEP; o sw.js desta pasta adiciona
+   os cabeçalhos para o FFmpeg multi-thread funcionar (igual ao
+   Moldurar Vídeos). Na primeira visita recarrega uma vez já
+   isolado; sem isolamento, o FFmpeg cai no single-thread. */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(async () => {
+      if (!window.crossOriginIsolated && !sessionStorage.getItem('clipa-coi')) {
+        sessionStorage.setItem('clipa-coi', '1');
+        await navigator.serviceWorker.ready;
+        location.reload();
+      }
+    }).catch(() => {});
+  });
 }
 </script>
 </body>
