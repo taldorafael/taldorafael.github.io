@@ -1,0 +1,85 @@
+{
+  "background_color": "#0a0a0a",
+  "categories": [
+    "music",
+    "entertainment"
+  ],
+  "description": "Músicas pelo YouTube, biblioteca e playlists — leve do celular antigo ao topo de linha.",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/maskable-512.png",
+      "type": "image/png"
+    },
+    {
+      "sizes": "180x180",
+      "src": "icons/apple-touch-icon.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "lang": "pt-BR",
+  "name": "Pobretify",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "Pobretify",
+  "shortcuts": [
+    {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "icons/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Buscar música",
+      "short_name": "Buscar",
+      "url": "./#/search"
+    },
+    {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "icons/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Sua biblioteca",
+      "short_name": "Biblioteca",
+      "url": "./#/library"
+    },
+    {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "icons/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Músicas curtidas",
+      "short_name": "Curtidas",
+      "url": "./#/liked"
+    }
+  ],
+  "start_url": "./",
+  "theme_color": "#0a0a0a"
+}
