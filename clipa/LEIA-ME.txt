@@ -1,0 +1,55 @@
+CLIPA — LEGENDAS VIRAIS (GitHub Pages)
+
+NOME DA PASTA: clipa
+Endereço depois de subir: https://taldorafael.github.io/clipa/
+
+COMO SUBIR
+1. Descompacte o ZIP (ele já vem com a pasta clipa pronta).
+2. No repositório taldorafael.github.io, Add file > Upload files
+   e arraste a pasta clipa INTEIRA para a raiz do repositório.
+   Não precisa criar pasta na mão nem mudar nome de arquivo.
+3. Commit changes. Em 1-2 minutos abre em
+   https://taldorafael.github.io/clipa/
+4. No celular dá para instalar como app: menu do navegador >
+   Adicionar à tela inicial / Instalar app.
+
+O QUE TEM NA PASTA (tudo que precisa para funcionar)
+clipa/
+  index.html            o app inteiro (IA, editor, exportação)
+  manifest.webmanifest  nome/ícone do app instalável
+  sw.js                 cache do app (abre rápido e offline a tela)
+  icons/                ícones 192/512/maskable/apple
+  LEIA-ME.txt           este arquivo
+Não precisa de servidor, banco, chave de API nem pasta api/:
+a transcrição roda no navegador (Whisper via transformers.js,
+modelo baixado do Hugging Face na primeira vez e guardado em
+cache) e as fontes vêm do Google Fonts.
+
+AJUSTES FEITOS NESTA VERSÃO (mesmo app que você mandou)
+- Exportação não trava mais no Chrome/Samsung: se o navegador
+  não grava MP4 de verdade, exporta WebM com nome/tipo certos
+  em vez de recusar (antes o botão não fazia nada nesses casos).
+- Vídeo vertical 1080x1920 agora exporta 1080x1920 (antes saía
+  608x1080 por um teto de resolução mal calculado), a 30 fps.
+- Áudio sem vídeo também exporta: vira vídeo 1080x1920 com
+  fundo degradê e as legendas.
+- Tela não apaga durante transcrição e exportação (WakeLock),
+  e fechar a aba no meio da IA agora avisa antes.
+- Botão "Novo" voltou a aparecer no celular.
+- App instalável (manifest + ícones + service worker) e
+  favicon; corrigida uma variável de cor errada no CSS.
+- Nada do visual, estilos (22 presets), textos ou funções foi
+  removido: mesmos 43 ids de tela do original.
+
+LIMITES HONESTOS
+- Primeira transcrição baixa o modelo (tiny ~40 MB, base
+  ~80 MB, small ~250 MB) — use Wi-Fi. Depois fica em cache.
+- No GitHub Pages não dá para ligar os cabeçalhos que aceleram
+  a IA com vários núcleos (COOP/COEP); funciona, só pode ser
+  mais lento em vídeo longo. Vídeo curto (Reels/TikTok) é o
+  uso ideal. WebGPU (caixinha na tela inicial) acelera onde o
+  aparelho suporta.
+- Exportação grava em tempo real: um vídeo de 1 minuto leva
+  ~1 minuto exportando, com a aba aberta.
+- Só o teste no seu Samsung confirma velocidade da IA e o
+  formato que ele grava (MP4 ou WebM).
