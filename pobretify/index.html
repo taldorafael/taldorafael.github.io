@@ -12,18 +12,15 @@
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
 <title>Pobretify — seu ritmo, do seu jeito</title>
-<link rel="manifest" href="https://pobretify.vercel.app/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="https://pobretify.vercel.app/icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="https://pobretify.vercel.app/icons/icon-512.png">
-<link rel="apple-touch-icon" href="https://pobretify.vercel.app/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
-<link rel="preconnect" href="https://api.piped.private.coffee" crossorigin>
-<link rel="dns-prefetch" href="https://pipedapi.kavin.rocks">
-<link rel="dns-prefetch" href="https://yewtu.be">
-<link rel="dns-prefetch" href="https://lrclib.net">
 <link rel="dns-prefetch" href="https://www.youtube.com">
-<link rel="dns-prefetch" href="https://inv.nadeko.net">
+<link rel="dns-prefetch" href="https://api.piped.private.coffee">
+<link rel="dns-prefetch" href="https://pipedapi.ducks.party">
 <script>
 /* Modo leve detectado ANTES de pintar (sem flash): aparelho fraco, pouca RAM,
    poucos nucleos, tela pequena, economia de dados ou rede 2G entram leves.
@@ -150,6 +147,7 @@ header .brand{display:none}
 .car{display:grid;grid-auto-flow:column;grid-auto-columns:168px;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
 .car.grid{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));overflow:visible}
 .card{min-width:0;padding:10px;border-radius:10px;cursor:pointer;content-visibility:auto;contain-intrinsic-size:210px}
+#view section{content-visibility:auto;contain-intrinsic-size:auto 300px}
 .cov{position:relative;aspect-ratio:1;margin-bottom:9px;border-radius:8px;overflow:hidden;background:var(--panel3);display:grid;place-items:center;color:var(--mu)}
 .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cov.round{border-radius:50%}
 .cp{position:absolute;right:8px;bottom:8px;width:42px;height:42px;border-radius:50%;background:var(--ac);color:#000;display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.55)}
@@ -221,6 +219,12 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 #np.song #npCover[data-ready]{opacity:1}
 #npt{font-size:1.3rem;text-align:center;max-width:100%;margin-top:14px;overflow-wrap:anywhere;flex-shrink:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nps{color:var(--mu);text-align:center;flex-shrink:0}
+.np-prog{display:flex;align-items:center;gap:8px;width:min(100%,560px);margin:12px auto 2px;padding:0 16px;flex-shrink:0}
+.np-prog input[type=range]{flex:1;height:34px;touch-action:pan-y;background-size:100% 6px}
+.np-prog input[type=range]::-webkit-slider-thumb{width:20px;height:20px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.np-prog input[type=range]::-moz-range-thumb{width:20px;height:20px}
+.np-prog .tm{margin:0;min-width:38px;text-align:center}
+.np-jump{width:auto;min-width:46px;height:40px;flex-basis:auto;padding:0 8px;border-radius:99px;background:rgba(255,255,255,.1);font-weight:800;font-size:.82rem}
 .np-acts{display:flex;gap:10px;margin:8px 0 auto;flex-shrink:0;flex-wrap:wrap;justify-content:center}
 .np-acts .ib{width:44px;height:44px;flex-basis:44px}
 #tabs{display:flex;border-bottom:1px solid var(--bd);flex-shrink:0}
@@ -369,6 +373,13 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
     <div id="ytWrap"><div id="ytp"></div><img id="npCover" alt="" aria-hidden="true" decoding="async" draggable="false"></div>
     <h1 id="npt">Nada tocando</h1>
     <p class="nps" id="nps"></p>
+    <div class="np-prog">
+      <button class="ib np-jump" id="npBack10" type="button" aria-label="Voltar 10 segundos">−10s</button>
+      <span class="tm" id="npTc">0:00</span>
+      <input type="range" id="npSeek" min="0" max="1000" value="0" aria-label="Progresso da música — arraste para avançar ou voltar">
+      <span class="tm" id="npTd">0:00</span>
+      <button class="ib np-jump" id="npFwd10" type="button" aria-label="Avançar 10 segundos">+10s</button>
+    </div>
     <div class="np-acts">
       <button class="ib" data-a="like" aria-label="Curtir"><span data-ic="heart" data-s="24"></span></button>
       <button class="ib" id="npAddPl" aria-label="Adicionar a playlist"><span data-ic="plus" data-s="24"></span></button>
@@ -424,12 +435,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 (() => {
 'use strict';
 /* Versão do app: atualizar JUNTO com o CACHE do sw.js (pobretify-vN). */
-const APP_VERSION = 'v21';
-/* Sua API própria (opcional): cole aqui o endereço dela, sem barra no fim.
-   Exemplo: const MINHA_API = 'https://minha-api.onrender.com';
-   Preenchida, ela entra PRIMEIRO na fila de servidores de dados.
-   Vazia, o app usa só os servidores públicos. */
-const MINHA_API = '';
+const APP_VERSION = 'v30';
 /* Polyfills de runtime (sintaxe moderna removida abaixo: sem optional chaining nem nullish).
    Minimo honesto: Chrome 66+ (async/await, fetch, CSS grid/variaveis).
    Abaixo disso o bootMsg explica em vez de tela branca. */
@@ -647,10 +653,20 @@ function setNpCover(t) {
    - resposta vazia/quebrada NÃO vence a corrida entre servidores;
    - resposta vazia NUNCA entra no cache;
    - cache separado por provedor e só de resposta validada. */
-/* Ordem conferida em 24/12/2026: private.coffee respondendo; adminforge
-   devolveu 410 Gone e saiu da lista. Servidor que falha descansa 2 min. */
-const PIPED = [MINHA_API, 'https://api.piped.private.coffee', 'https://proxy.piped.private.coffee', 'https://piped.private.coffee'].filter(Boolean);
-const INV = ['https://yewtu.be', 'https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://invidious.privacyredirect.com'];
+/* Caminho principal: proxy do próprio site /api/music (pasta api/
+   na Vercel, com cache). Se a pasta api/ não foi publicada (o site
+   devolve o próprio index.html no lugar do JSON — foi o que
+   aconteceu com a v21 publicada), o app percebe e busca DIRETO nos
+   dois servidores Piped vivos, do jeito do YTXTube: corrida com
+   largada atrasada, primeira resposta válida ganha, perdedor é
+   cancelado. Conferido ao vivo em 24/12/2026: private.coffee e
+   ducks.party respondem com CORS liberado; a 2ª instância do
+   YTXTube (projectsegfau.lt) desligou e devolve texto puro, por
+   isso NÃO entra aqui. Assim o index.html sozinho já funciona, e
+   com a pasta api/ publicada fica ainda mais rápido (cache). */
+const PROXY = /^https?:$/.test(location.protocol)
+  ? location.origin + '/api/music'
+  : 'https://pobretify.vercel.app/api/music';
 /* Cache em memória + cache persistente (sobrevive ao fechar o app).
    Tela repetida abre NA HORA do cache e atualiza atrás (stale-while-revalidate).
    Só resposta validada entra; vazia nunca é guardada. */
@@ -687,41 +703,83 @@ async function fetchJSON(url, ms = 7000, outerSignal) {
   }
   try {
     const r = await fetch(url, c ? { signal: c.signal } : undefined);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json();
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    let d;
+    try { d = await r.json(); } catch { const e = new Error('resposta não é JSON'); e.notJson = true; throw e; }
     if (d && d.error) throw new Error(String(d.error));
     return d;
   } finally { clearTimeout(t); if (outerSignal) try { outerSignal.removeEventListener('abort', onAbort); } catch {} }
 }
-const coolDown = new Map(); /* servidor que falhou descansa 2 min */
-async function fetchFromInstances(instances, path, prefKey, validate) {
-  const pref = store.get(prefKey, '');
-  let order = pref && instances.includes(pref) ? [pref, ...instances.filter(x => x !== pref)] : instances.slice();
+/* Filtros music_* quebrados nos servidores (500 em 7-10 s):
+   trocados aqui e no proxy pelos rápidos equivalentes. */
+const FAST_FILTER = { music_songs: 'videos', music_videos: 'videos', music_artists: 'channels', music_albums: 'playlists', music_playlists: 'playlists' };
+const fastPath = path => path.replace(/([?&]filter=)(music_\w+)/, (m, pre, f) => pre + (FAST_FILTER[f] || f));
+const DIRECT = ['https://api.piped.private.coffee', 'https://pipedapi.ducks.party'];
+let directPref = DIRECT[0], proxyDownUntil = 0;
+const directCool = new Map();
+function fetchDirect(path, validate) {
+  /* Corrida com largada atrasada (hedged race, ideia do YTXTube):
+     começa o preferido; se em 900 ms não veio resposta válida,
+     entra o outro. Válida e cheia ganha e cancela o perdedor;
+     vazia nunca ganha de cheia; quem falha descansa 60 s. */
   const now = Date.now();
-  const awake = order.filter(b => (coolDown.get(b) || 0) <= now);
-  if (awake.length) order = awake; /* todos descansando: tenta mesmo assim */
-  let lastErr = null;
-  const BATCH = LITE ? 2 : 3;
-  for (let i = 0; i < order.length; i += BATCH) {
-    const batch = order.slice(i, i + BATCH);
-    const controllers = batch.map(() => { try { return new AbortController(); } catch { return { signal: null, abort() {} }; } });
-    try {
-      const [data, base] = await Promise.any(batch.map(async (b, j) => {
-        try {
-          const d = await fetchJSON(b + path, 6500, controllers[j].signal);
-          if (validate && !validate(d)) throw new Error('resposta vazia ou inválida');
-          coolDown.delete(b);
-          return [d, b];
-        } catch (e) { if (!controllers[j].signal || !controllers[j].signal.aborted) coolDown.set(b, Date.now() + 120000); throw e; }
-      }));
-      controllers.forEach(c => c.abort()); /* cancela os servidores lentos */
-      store.set(prefKey, base);
-      return data;
-    } catch (e) { lastErr = e; }
-  }
-  throw lastErr || new Error('Nenhum servidor respondeu agora.');
+  const alive = DIRECT.filter(b => (directCool.get(b) || 0) <= now);
+  const cooled = DIRECT.filter(b => (directCool.get(b) || 0) > now);
+  const bases = [directPref, ...alive.filter(b => b !== directPref), ...cooled.filter(b => b !== directPref)];
+  return new Promise((resolve, reject) => {
+    let started = 0, settled = 0, done = false, weak = null, lastErr = null;
+    const ctrls = [];
+    const hedge = setTimeout(startNext, 900);
+    const finish = (fn, v) => { if (done) return; done = true; clearTimeout(hedge); ctrls.forEach(c => { try { c.abort(); } catch {} }); fn(v); };
+    function startNext() {
+      if (done || started >= bases.length) return;
+      const base = bases[started++];
+      const ctrl = new AbortController(); ctrls.push(ctrl);
+      fetchJSON(base + fastPath(path), 6500, ctrl.signal).then(d => {
+        settled++;
+        if (!validate || validate(d)) { directPref = base; directCool.delete(base); return finish(resolve, d); }
+        if (!weak) weak = d;
+        if (started < bases.length) startNext();
+        else if (settled >= started) finish(reject, new Error('resposta vazia ou inválida'));
+      }).catch(e => {
+        settled++;
+        if (!done) directCool.set(base, Date.now() + 60000);
+        lastErr = e;
+        if (started < bases.length) startNext();
+        else if (settled >= started) finish(reject, lastErr || new Error('Nenhum servidor respondeu agora.'));
+      });
+    }
+    startNext();
+  });
 }
-function raceInstances(instances, path, prefKey, validate) {
+async function fetchViaProxy(path, validate, source) {
+  /* id=home/explore só existe no proxy; sem proxy, quem chama cai
+     para montar as prateleiras por busca (homeLoader). */
+  const proxyOnly = path === '/home' || path === '/explore';
+  if (!proxyOnly && Date.now() < proxyDownUntil) return fetchDirect(path, validate);
+  const t0 = Date.now();
+  try {
+    const d = await fetchJSON(PROXY + '?id=' + (source === 'lyrics' ? 'lyrics' + path : path.slice(1)), proxyOnly ? 20000 : 9000);
+    if (validate && !validate(d)) throw new Error('resposta vazia ou inválida');
+    return d;
+  } catch (e) {
+    if (e && e.status === 400) throw e;
+    /* Proxy ausente (HTML no lugar do JSON) ou fora do ar: não
+       repete o mesmo pedido lento — vai direto nos servidores. */
+    if (e && (e.notJson || e.status === 404)) proxyDownUntil = Date.now() + 10 * 60000;
+    if (!proxyOnly && source !== 'lyrics') return fetchDirect(path, validate);
+    if (proxyOnly && e && (e.notJson || e.status === 404)) proxyDownUntil = Date.now() + 10 * 60000;
+    /* Falha rápida do proxy (502 em <3 s) merece 1 repetição. */
+    if (Date.now() - t0 < 3000 && !(e && e.notJson)) {
+      await new Promise(r => setTimeout(r, 400));
+      const d = await fetchJSON(PROXY + '?id=' + (source === 'lyrics' ? 'lyrics' + path : path.slice(1)), proxyOnly ? 20000 : 9000);
+      if (validate && !validate(d)) throw new Error('resposta vazia ou inválida');
+      return d;
+    }
+    throw e;
+  }
+}
+function raceInstances(path, prefKey, validate) {
   const cacheKey = prefKey + '|' + path;
   const hit = cache.get(cacheKey);
   const age = hit ? Date.now() - hit.at : Infinity;
@@ -730,7 +788,7 @@ function raceInstances(instances, path, prefKey, validate) {
     if (hit && age < 24 * 3600 * 1000) return Promise.resolve(hit.d); /* atualizando atrás */
     return inflight.get(cacheKey);
   }
-  const work = fetchFromInstances(instances, path, prefKey, validate)
+  const work = fetchViaProxy(path, validate, prefKey === 'ig2' ? 'inv' : 'piped')
     .then(data => { cache.set(cacheKey, { d: data, at: Date.now() }); if (cache.size > 140) cache.delete(cache.keys().next().value); persistCache(); return data; })
     .finally(() => inflight.delete(cacheKey));
   inflight.set(cacheKey, work);
@@ -739,8 +797,7 @@ function raceInstances(instances, path, prefKey, validate) {
 }
 const hasItems = d => d && Array.isArray(d.items) && d.items.length > 0;
 const hasStreams = d => d && Array.isArray(d.relatedStreams) && d.relatedStreams.length > 0;
-const piped = (path, validate) => raceInstances(PIPED, path, 'pg2', validate);
-const invidious = (path, validate) => raceInstances(INV, path, 'ig2', validate);
+const piped = (path, validate) => raceInstances(path, 'pg2', validate);
 
 /* ================= Normalização ================= */
 const cleanA = s => String(s || '').replace(/\s*-\s*Topic$/i, '').replace(/\s*VEVO$/i, '').trim();
@@ -784,7 +841,7 @@ function isMusic(x, mode) {
   if (mode === 'song' && d > 900) return false;  /* álbum/mix inteiro não é uma música */
   if (mode === 'video' && d > 1800) return false;
   /* vídeo longo sem nenhum sinal de música costuma ser outra coisa */
-  if (d > 600 && !x.o && !MUSIC_SIGNAL.test(t)) return false;
+  if (d > 900 && !x.o && !MUSIC_SIGNAL.test(t)) return false;
   return true;
 }
 const filterMusic = (items, mode) => dedupe((items || []).filter(x => x && x.v && !isHidden(x.v) && isMusic(x, mode || 'song')));
@@ -798,40 +855,42 @@ async function pipedSearch(q, filter, token, kind) {
   const d = await piped(path, data => hasItems(data) && parseList(data.items, fromPiped).some(x => !kind || x.k === kind || (kind === 'album' && x.k === 'playlist')));
   return { items: parseList(d.items, fromPiped), more: d.nextpage || '' };
 }
-async function invSearch(q, type, kind) {
-  const d = await invidious(`/api/v1/search?q=${enc(q)}&type=${type}`,
-    data => Array.isArray(data) && data.length > 0 && parseList(data, fromInv).some(x => !kind || x.k === kind || (kind === 'album' && x.k === 'playlist')));
-  return { items: parseList(d, fromInv), more: '' };
-}
-/* Tenta cada estratégia em ordem; só aceita se vier item do tipo pedido. */
-async function tryStrategies(strategies, kind) {
-  let lastErr = null;
-  for (const fn of strategies) {
+/* Em 24/12/2026 os filtros music_* respondem erro 500 depois de
+   7-10 s nos dois servidores vivos, enquanto os filtros comuns
+   respondem em ~1 s. music_* saiu de vez do caminho. */
+/* Uma estratégia rápida só: os filtros music_* respondem erro 500
+   depois de 7-10 s nos dois servidores (conferido ao vivo), então
+   não entram mais como "reserva" — só travavam a tela. */
+const searchSongsRaw = (q, token) => pipedSearch(q, 'videos', token || '', 'song');
+const searchVideosRaw = searchSongsRaw;
+async function fullSearch(rawFn, q, token, filterFn) {
+  const r = await rawFn(q, token);
+  let items = filterFn(r.items), more = r.more;
+  if (!token && more && items.length < 24) {
     try {
-      const r = await fn();
-      const items = r.items.filter(x => !kind || x.k === kind || (kind === 'album' && x.k === 'playlist'));
-      if (items.length) return { items, more: r.more || '' };
-    } catch (e) { lastErr = e; }
+      const r2 = await rawFn(q, more);
+      items = filterFn(items.concat(r2.items));
+      more = r2.more;
+    } catch {}
   }
-  if (lastErr) throw lastErr;
-  return { items: [], more: '' };
+  return { items, more };
 }
-const searchSongsRaw = (q, token) => token
-  ? pipedSearch(q, 'music_songs', token, 'song')
-  : tryStrategies([() => pipedSearch(q, 'music_songs', '', 'song'), () => invSearch(q, 'video', 'song'), () => pipedSearch(q, 'videos', '', 'song')], 'song');
-const searchVideosRaw = (q, token) => token
-  ? pipedSearch(q, 'music_videos', token, 'song')
-  : tryStrategies([() => pipedSearch(q, 'music_videos', '', 'song'), () => pipedSearch(q, 'videos', '', 'song'), () => invSearch(q, 'video', 'song')], 'song');
-async function searchSongs(q, token) { const r = await searchSongsRaw(q, token); return { items: filterMusic(r.items, 'song'), more: r.more }; }
-async function searchVideos(q, token) { const r = await searchVideosRaw(q, token); return { items: filterMusic(r.items, 'video'), more: r.more }; }
-const searchAlbumsRaw = (q, token) => token
-  ? pipedSearch(q, 'music_albums', token, 'album')
-  : tryStrategies([() => pipedSearch(q, 'music_albums', '', 'album'), () => pipedSearch(q, 'playlists', '', 'album'), () => invSearch(q, 'playlist', 'album')], 'album');
-const searchPlaylistsRaw = (q, token) => token
-  ? pipedSearch(q, 'music_playlists', token, 'playlist')
-  : tryStrategies([() => pipedSearch(q, 'music_playlists', '', 'playlist'), () => pipedSearch(q, 'playlists', '', 'playlist'), () => invSearch(q, 'playlist', 'playlist')], 'playlist');
-async function searchAlbums(q, token) { const r = await searchAlbumsRaw(q, token); return { items: filterCollections(r.items), more: r.more }; }
-async function searchPlaylists(q, token) { const r = await searchPlaylistsRaw(q, token); return { items: filterCollections(r.items), more: r.more }; }
+const searchSongs = async (q, token) => {
+  const r = await fullSearch(searchSongsRaw, q, token, items => filterMusic(items, 'song'));
+  if (!token && r.items.length < 10 && !/official|oficial/i.test(q)) {
+    try {
+      const r2 = await fullSearch(searchSongsRaw, q + ' official audio', '', items => filterMusic(items, 'song'));
+      const items = dedupe(r.items.concat(r2.items));
+      if (items.length > r.items.length) return { items, more: r.more };
+    } catch {}
+  }
+  return r;
+};
+const searchVideos = (q, token) => fullSearch(searchVideosRaw, q, token, items => filterMusic(items, 'video'));
+const searchAlbumsRaw = (q, token) => pipedSearch(q, 'playlists', token || '', 'album');
+const searchPlaylistsRaw = (q, token) => pipedSearch(q, 'playlists', token || '', 'playlist');
+const searchAlbums = (q, token) => fullSearch(searchAlbumsRaw, q, token, filterCollections);
+const searchPlaylists = (q, token) => fullSearch(searchPlaylistsRaw, q, token, filterCollections);
 
 /* Artistas: 4 caminhos, mesclados. Se o filtro de artistas falhar,
    cai pra busca de canais, depois outro provedor, e por fim monta
@@ -862,12 +921,10 @@ function artistsFromSongs(songs) {
 async function searchArtists(q, knownSongs) {
   let found = [], more = '';
   const attempts = [
-    () => pipedSearch(q, 'music_artists', '', 'artist'),
-    () => pipedSearch(q, 'channels', '', 'artist'),
-    () => invSearch(q, 'channel', 'artist')
+    () => pipedSearch(q, 'channels', '', 'artist')
   ];
   for (const fn of attempts) {
-    if (found.length >= 6) break;
+    if (found.length) break; /* achou artista: não espera os caminhos lentos */
     try { const r = await fn(); found = found.concat(r.items.filter(x => x.k === 'artist')); if (!more) more = r.more; } catch {}
   }
   if (found.length < 6) {
@@ -883,11 +940,11 @@ async function searchAll(q, upd) {
   const build = (songs, artists, albums, playlists) => {
     const shelves = [];
     const top = artists.items[0];
-    const restArtists = artists.items.slice(1, 15);
-    if (songs.items.length) shelves.push({ title: 'Músicas', items: songs.items.slice(0, 8), moreHref: `#/search/${enc(q)}/songs` });
+    const restArtists = artists.items.slice(1, 21);
+    if (songs.items.length) shelves.push({ title: 'Músicas', items: songs.items.slice(0, 20), moreHref: `#/search/${enc(q)}/songs` });
     if (restArtists.length) shelves.push({ title: 'Artistas', items: restArtists, car: 1, moreHref: `#/search/${enc(q)}/artists` });
-    if (albums && albums.length) shelves.push({ title: 'Álbuns', items: albums.slice(0, 14), car: 1, moreHref: `#/search/${enc(q)}/albums` });
-    if (playlists && playlists.length) shelves.push({ title: 'Playlists', items: playlists.slice(0, 14), car: 1, moreHref: `#/search/${enc(q)}/playlists` });
+    if (albums && albums.length) shelves.push({ title: 'Álbuns', items: albums.slice(0, 20), car: 1, moreHref: `#/search/${enc(q)}/albums` });
+    if (playlists && playlists.length) shelves.push({ title: 'Playlists', items: playlists.slice(0, 20), car: 1, moreHref: `#/search/${enc(q)}/playlists` });
     return { topArtist: top || null, shelves };
   };
   const songsP = searchSongs(q).catch(() => ({ items: [] }));
@@ -895,10 +952,15 @@ async function searchAll(q, upd) {
   const albumsP = searchAlbums(q).then(r => r.items).catch(() => []);
   const playlistsP = searchPlaylists(q).then(r => r.items).catch(() => []);
   if (upd) {
-    Promise.all([songsP, artistsP]).then(([s, a]) => {
-      const partial = build(s, a, null, null);
+    /* Progressivo de verdade: músicas aparecem assim que chegam,
+       sem esperar artista/álbum/playlist (antes era tudo ou nada). */
+    let sPart = null, aPart = null;
+    const emit = () => {
+      const partial = build(sPart || { items: [] }, aPart || { items: [] }, null, null);
       if (partial.shelves.length || partial.topArtist) upd(partial);
-    }).catch(() => {});
+    };
+    songsP.then(s => { sPart = s; emit(); }).catch(() => {});
+    artistsP.then(a => { aPart = a; emit(); }).catch(() => {});
   }
   const [songs, artists, albums, playlists] = await Promise.all([songsP, artistsP, albumsP, playlistsP]);
   /* garante o artista mesmo se só as músicas trouxeram ele */
@@ -919,26 +981,17 @@ async function trending() {
     items = filterMusic(parseList(d, fromPiped), 'song');
   } catch {}
   if (items.length < 8) {
-    try {
-      const d = await invidious('/api/v1/trending?type=music&region=BR', data => Array.isArray(data) && data.length > 0);
-      items = filterMusic(items.concat(parseList(d, fromInv)), 'song');
-    } catch {}
-  }
-  if (items.length < 8) {
     const r = await searchSongs('mais tocadas brasil').catch(() => ({ items: [] }));
     items = filterMusic(items.concat(r.items), 'song');
   }
   if (!items.length) throw new Error('Nenhum servidor respondeu agora.');
-  return items.slice(0, 20);
+  return items.slice(0, 30);
 }
 async function radio(v) {
   try {
     const d = await piped('/streams/' + v, data => data && Array.isArray(data.relatedStreams) && data.relatedStreams.length > 0);
     return filterMusic(parseList(d.relatedStreams, fromPiped), 'song');
-  } catch {
-    const d = await invidious('/api/v1/videos/' + v, data => data && Array.isArray(data.recommendedVideos) && data.recommendedVideos.length > 0);
-    return filterMusic(parseList(d.recommendedVideos, fromInv), 'song');
-  }
+  } catch { return []; }
 }
 /* Relacionadas com vários caminhos: o endpoint de relacionadas dos
    servidores públicos falha muito; se ele cair, busca pelo artista,
@@ -984,13 +1037,6 @@ async function playlistPage(id) {
     return { header: { t: d.name, s: [cleanA(d.uploader), d.videos > 0 ? d.videos + ' faixas' : ''].filter(Boolean).join(' • '), img: d.thumbnailUrl, a: cleanA(d.uploader), aid: chOf(d.uploaderUrl) },
       shelves: [{ title: '', items: p.items }], moreFn: p.moreFn };
   } catch {}
-  try {
-    const d = await invidious('/api/v1/playlists/' + id,
-      data => data && data.title && Array.isArray(data.videos) && data.videos.length > 0);
-    const items = filterMusic(parseList(d.videos, fromInv), 'any');
-    return { header: { t: d.title, s: [cleanA(d.author), items.length + ' faixas'].filter(Boolean).join(' • '), a: cleanA(d.author), aid: d.authorId || '' },
-      shelves: [{ title: '', items }] };
-  } catch {}
   /* Último recurso: cabeçalho de um servidor + faixas pela paginação dele. */
   const head = await piped('/playlists/' + id, data => data && data.name).catch(() => null);
   if (head && head.nextpage) {
@@ -1009,12 +1055,7 @@ async function channelInfo(id) {
     const d = await piped('/channel/' + id, data => data && data.name);
     return { id, name: cleanA(d.name), desc: d.description || '', subs: d.subscriberCount || 0, img: d.avatarUrl || '',
       videos: filterMusic(parseList(d.relatedStreams, fromPiped), 'video'), vNext: d.nextpage || '' };
-  } catch {
-    const d = await invidious('/api/v1/channels/' + id, data => data && data.author);
-    return { id, name: cleanA(d.author), desc: d.description || '', subs: d.subCount || 0,
-      img: ((d.authorThumbnails || []).slice(-1)[0] || {}).url || '',
-      videos: filterMusic(parseList(d.latestVideos, fromInv), 'video'), vNext: '' };
-  }
+  } catch (e) { throw e; }
 }
 async function artistSongsPage(name, id, token, tries = 0) {
   const r = await searchSongs(name, token || undefined);
@@ -1035,13 +1076,13 @@ async function artistPage(id) {
     searchArtists(ch.name).catch(() => ({ items: [] }))
   ]);
   const shelves = [];
-  if (sg.items.length) shelves.push({ title: 'Músicas', items: sg.items.slice(0, 5), moreHref: `#/artist/${enc(id)}/songs` });
+  if (sg.items.length) shelves.push({ title: 'Músicas', items: sg.items.slice(0, 10), moreHref: `#/artist/${enc(id)}/songs` });
   const singles = al.filter(x => /single|\bep\b/i.test(x.s || '') || /\b(single|ep)\b/i.test(x.t || ''));
   const albumsOnly = al.filter(x => !singles.includes(x));
-  if (albumsOnly.length) shelves.push({ title: 'Álbuns', items: albumsOnly.slice(0, 14), car: 1, moreHref: `#/artist/${enc(id)}/albums` });
-  if (singles.length) shelves.push({ title: 'Singles e EPs', items: singles.slice(0, 14), car: 1, moreHref: `#/artist/${enc(id)}/albums` });
-  if (ch.videos.length) shelves.push({ title: 'Vídeos', items: ch.videos.slice(0, 14), car: 1, moreHref: `#/artist/${enc(id)}/videos` });
-  const relA = rel.items.filter(x => x.id !== id).slice(0, 14);
+  if (albumsOnly.length) shelves.push({ title: 'Álbuns', items: albumsOnly.slice(0, 20), car: 1, moreHref: `#/artist/${enc(id)}/albums` });
+  if (singles.length) shelves.push({ title: 'Singles e EPs', items: singles.slice(0, 20), car: 1, moreHref: `#/artist/${enc(id)}/albums` });
+  if (ch.videos.length) shelves.push({ title: 'Vídeos', items: ch.videos.slice(0, 20), car: 1, moreHref: `#/artist/${enc(id)}/videos` });
+  const relA = rel.items.filter(x => x.id !== id).slice(0, 20);
   if (relA.length) shelves.push({ title: 'Você também pode gostar', items: relA, car: 1 });
   return { artist: { id, t: ch.name, img: ch.img, s: ch.subs ? compact(ch.subs) + ' inscritos' : 'Artista' },
     header: { t: ch.name, d: ch.desc, s: ch.subs ? compact(ch.subs) + ' inscritos' : '', img: ch.img }, shelves };
@@ -1052,10 +1093,10 @@ const lyricCache = new Map();
 async function getLyrics(t) {
   if (lyricCache.has(t.v)) return lyricCache.get(t.v);
   const n = cleanTitle(t.t), a = cleanArtist(t.a || t.s), d = secs(t.d); let h = null;
-  if (a && d) h = await fetchJSON(`https://lrclib.net/api/get?track_name=${enc(n)}&artist_name=${enc(a)}&duration=${d}`).catch(() => null);
+  if (a && d) h = await fetchJSON(PROXY + '?id=lyrics/api/get?track_name=' + enc(n) + '&artist_name=' + enc(a) + '&duration=' + d).catch(() => fetchJSON('https://lrclib.net/api/get?track_name=' + enc(n) + '&artist_name=' + enc(a) + '&duration=' + d).catch(() => null));
   if (!h || !(h.syncedLyrics || h.plainLyrics)) {
     try {
-      const r = await fetchJSON(`https://lrclib.net/api/search?q=${enc((a + ' ' + n).trim())}`);
+      const r = await fetchJSON(PROXY + '?id=lyrics/api/search?q=' + enc((a + ' ' + n).trim())).catch(() => fetchJSON('https://lrclib.net/api/search?q=' + enc((a + ' ' + n).trim())));
       const score = x => (x.syncedLyrics ? 1000 : 0) - (d ? Math.abs((x.duration || 0) - d) : 0);
       h = r.filter(x => x.syncedLyrics || x.plainLyrics).sort((x, y) => score(y) - score(x))[0];
     } catch {}
@@ -1404,10 +1445,21 @@ $('#npAddPl').onclick = () => curTrack() && addToPlaylistSheet(curTrack());
 $('#npRadio').onclick = () => startRadio(curTrack());
 $('#npShare').onclick = () => curTrack() && shareItem(curTrack());
 $('#npMenu').onclick = () => { const t = curTrack(); if (t) itemSheet(t, { sleep: true }); };
-const seek = $('#seek'), vol = $('#vol');
+const seek = $('#seek'), npSeek = $('#npSeek'), vol = $('#vol');
 const paint = el => el.style.setProperty('--p', (el.value / el.max * 100) + '%');
-seek.addEventListener('input', () => { seeking = true; paint(seek); $('#tc').textContent = fmt(curDur() * seek.value / 1000); });
-seek.addEventListener('change', () => { seekTo(curDur() * seek.value / 1000); seeking = false; });
+function bindSeek(el) {
+  el.addEventListener('input', () => {
+    seeking = true; paint(el);
+    const t = fmt(curDur() * el.value / 1000);
+    $('#tc').textContent = t; $('#npTc').textContent = t;
+    const other = el === seek ? npSeek : seek; other.value = el.value; paint(other);
+  });
+  el.addEventListener('change', () => { seekTo(curDur() * el.value / 1000); seeking = false; });
+  el.addEventListener('pointerup', () => { if (seeking) { seekTo(curDur() * el.value / 1000); seeking = false; } });
+}
+bindSeek(seek); bindSeek(npSeek);
+$('#npBack10').onclick = () => seekTo(curTime() - 10);
+$('#npFwd10').onclick = () => seekTo(curTime() + 10);
 vol.value = store.get('vol', 80); paint(vol);
 vol.addEventListener('input', () => { store.set('vol', +vol.value); if (+vol.value > 0) muted = false; applyVolRate(); paint(vol); });
 let lastPosSave = 0, lastResumeSave = 0;
@@ -1422,9 +1474,9 @@ setInterval(() => {
   if (sleepAt && Date.now() >= sleepAt) { sleepAt = 0; pauseCurrent(); toast('Timer de sono: pausado'); }
   if (!started || qi < 0 || document.hidden) return; /* tela apagada: zero trabalho de UI */
   const t = curTime(), d = curDur();
-  if (!seeking) tcEl.textContent = fmt(t);
-  tdEl.textContent = fmt(d);
-  if (d && !seeking) { seek.value = t / d * 1000; paint(seek); }
+  if (!seeking) { tcEl.textContent = fmt(t); $('#npTc').textContent = fmt(t); }
+  tdEl.textContent = fmt(d); $('#npTd').textContent = fmt(d);
+  if (d && !seeking) { seek.value = t / d * 1000; paint(seek); npSeek.value = seek.value; paint(npSeek); }
   if (Date.now() - lastPosSave > 5000) { lastPosSave = Date.now(); updatePositionState(); }
   /* continuar de onde parou: salva posicao a cada ~8s tocando */
   if ((ys === 1) && t > 5 && Date.now() - lastResumeSave > 8000) {
@@ -1535,10 +1587,7 @@ $('#npb').addEventListener('click', e => {
 const qInput = $('#q'), liveBox = $('#live');
 async function suggestionsRaw(q) {
   let list = [];
-  try { const d = await piped('/suggestions?query=' + enc(q), x => Array.isArray(x) && x.length); list = d; }
-  catch {
-    try { const d = await invidious('/api/v1/search/suggestions?q=' + enc(q), x => x && Array.isArray(x.suggestions) && x.suggestions.length); list = d.suggestions; } catch {}
-  }
+  try { const d = await piped('/suggestions?query=' + enc(q), x => Array.isArray(x) && x.length); list = d; } catch {}
   const seen = new Set(), out = [];
   for (const x of list || []) {
     const k = norm(x);
@@ -1568,27 +1617,23 @@ qInput.addEventListener('input', () => {
   liveBox.innerHTML = '<div class="live-msg">Buscando artistas e músicas…</div>';
   liveBox.classList.add('open');
   const my = ++liveToken;
-  liveTimer = setTimeout(async () => {
-    try {
-      /* tudo ao mesmo tempo: músicas, artistas e sugestões */
-      const [songs, artistsRes, sug] = await Promise.all([
-        searchSongs(q).catch(() => ({ items: [] })),
-        pipedSearch(q, 'music_artists', '', 'artist').catch(() => ({ items: [] })),
-        suggestionsRaw(q).catch(() => [])
-      ]);
-      if (artistsRes.items.length < 4 && songs.items.length) {
-        artistsRes.items = rankArtists([...artistsRes.items, ...artistsFromSongs(songs.items)], q);
-      }
+  liveTimer = setTimeout(() => {
+    /* Rápida e progressiva: 1 página só (sem a 2ª página da busca
+       completa), artistas pelo filtro channels (~1 s; o antigo
+       music_artists travava 7-10 s e segurava a lista inteira) e
+       cada parte aparece assim que chega. */
+    const state = { songs: null, artists: null, sug: null };
+    const renderLive = () => {
       if (my !== liveToken || qInput.value.trim() !== q) return;
-      const topArtists = artistsRes.items.slice(0, 4);
-      const topSongs = songs.items.slice(0, 5);
+      const topArtists = (state.artists || []).slice(0, 4);
+      const topSongs = (state.songs || []).slice(0, 5);
       liveItems = [...topArtists, ...topSongs];
       if (!liveItems.length) {
-        liveBox.innerHTML = `<div class="live-msg">Nada encontrado para “${esc(q)}”.<br>Confira o nome e tente de novo.</div>`;
+        if (state.songs && state.artists) liveBox.innerHTML = `<div class="live-msg">Nada encontrado para “${esc(q)}”.<br>Confira o nome e tente de novo.</div>`;
         return;
       }
       let H = '';
-      if (sug.length) H += '<h4>Sugestões</h4>' + sug.slice(0, 5).map(x =>
+      if (state.sug && state.sug.length) H += '<h4>Sugestões</h4>' + state.sug.slice(0, 5).map(x =>
         `<button class="live-it" data-sug="${esc(x)}" type="button"><span>${ic('search', 18)}</span><div><b class="ell">${esc(x)}</b></div></button>`).join('');
       if (topArtists.length) {
         H += '<h4>Artistas</h4>' + topArtists.map((a, i) => `
@@ -1599,22 +1644,25 @@ qInput.addEventListener('input', () => {
           </button>`).join('');
       }
       if (topSongs.length) {
-        H += '<h4>Músicas</h4>' + topSongs.map((s, j) => `
+        H += '<h4>Músicas</h4>' + topSongs.map((sg, j) => `
           <button class="live-it" data-live="${topArtists.length + j}" type="button">
-            <img loading="lazy" decoding="async" width="42" height="42" data-v="${esc(s.v)}" src="${esc(imgOf(s))}" alt="">
-            <div><b class="ell">${esc(s.t)}</b><span class="sub ell">${esc(s.s || '')}</span></div>
-            <span class="dur">${esc(s.d || '')}</span>
+            <img loading="lazy" decoding="async" width="42" height="42" data-v="${esc(sg.v)}" src="${esc(imgOf(sg))}" alt="">
+            <div><b class="ell">${esc(sg.t)}</b><span class="sub ell">${esc(sg.s || '')}</span></div>
+            <span class="dur">${esc(sg.d || '')}</span>
           </button>`).join('');
       }
       H += `<button id="liveAll" type="button">Ver todos os resultados de “${esc(q)}”</button>`;
       liveBox.innerHTML = H;
       liveBox.classList.add('open');
-    } catch {
-      if (my !== liveToken) return;
-      liveBox.innerHTML = '<div class="live-msg">Os servidores de busca não responderam agora. Aperte Enter para tentar de novo.</div>';
-      liveBox.classList.add('open');
-    }
-  }, LITE ? 450 : 220);
+    };
+    pipedSearch(q, 'videos', '', 'song')
+      .then(r => { state.songs = filterMusic(r.items, 'song'); renderLive(); })
+      .catch(() => { state.songs = []; renderLive(); });
+    pipedSearch(q, 'channels', '', 'artist')
+      .then(r => { state.artists = rankArtists(r.items.filter(x => x.k === 'artist'), q); renderLive(); })
+      .catch(() => { state.artists = []; renderLive(); });
+    suggestionsRaw(q).then(list => { state.sug = list; renderLive(); }).catch(() => {});
+  }, LITE ? 450 : 300);
 });
 liveBox.addEventListener('click', e => {
   if (e.target.closest('#liveClearRecent')) { recentQ = []; store.set('recentQ', recentQ); closeLive(); return; }
@@ -1642,10 +1690,7 @@ async function openPastedLink(s) {
   try {
     const d = await piped('/streams/' + v, x => x && x.title);
     t = { k: 'song', v, t: d.title, s: cleanA(d.uploader), a: cleanA(d.uploader), aid: chOf(d.uploaderUrl), d: d.duration > 0 ? fmt(d.duration) : '', img: d.thumbnailUrl || '' };
-  } catch {
-    try { const d = await invidious('/api/v1/videos/' + v, x => x && x.title);
-      t = { k: 'song', v, t: d.title, s: cleanA(d.author), a: cleanA(d.author), aid: d.authorId || '', d: d.lengthSeconds ? fmt(d.lengthSeconds) : '', img: '' }; } catch {}
-  }
+  } catch {}
   playSingle(t); toggleNP(true);
   return true;
 }
@@ -1780,23 +1825,14 @@ const cardHtml = (it, s, i) => it.k === 'mix'
   : `<div class="card" role="button" aria-label="Abrir ${esc(it.t)}" data-s="${s}" data-i="${i}" tabindex="0"><div class="cov${it.k === 'artist' ? ' round' : ''}">${imgOf(it) ? `<img loading="lazy" decoding="async" width="300" height="300" ${it.v ? `data-v="${esc(it.v)}"` : ''} src="${esc(imgOf(it, true))}" alt="">` : ic(it.k === 'artist' ? 'person' : 'music', 42)}${it.v ? `<button class="cp" data-cp="1" aria-label="Tocar">${ic('play', 24)}</button>` : ''}<button class="ib cmenu" data-x="menu" aria-label="Mais opções">${ic('dots', 20)}</button></div>
   <b class="ell">${esc(it.t)}</b><div class="sub ell">${esc(it.s || (it.k === 'artist' ? 'Artista' : it.k === 'album' ? 'Álbum' : it.k === 'playlist' ? 'Playlist' : ''))}</div></div>`;
 
+let renderSeq = 0;
 function render(d, o = {}) {
-  /* Limpeza final da tela: cada prateleira sem repetidos e, fora da
-     biblioteca pessoal, nada se repete de uma prateleira para outra
-     nem aparece música ocultada. */
-  const seenAcross = new Set();
+  /* Limpeza final da tela: cada prateleira sem repetidos dentro
+     dela e sem música ocultada. Entre prateleiras não corta nada:
+     cada gênero vem cheio. */
   d.shelves = (d.shelves || []).map(sh => {
     if (!sh || !sh.items) return sh;
-    let items = dedupe(sh.items.filter(x => x && (o.local || !x.v || !isHidden(x.v))));
-    if (!o.local) {
-      items = items.filter(x => {
-        if (x.k === 'mood' || x.k === 'mix') return true;
-        const keys = x.v ? songKeys(x).map(k => 's:' + k) : (x.id ? [x.k + ':' + x.id] : []);
-        if (!keys.length) return true;
-        if (keys.some(k => seenAcross.has(k))) return false;
-        keys.forEach(k => seenAcross.add(k)); return true;
-      });
-    }
+    const items = dedupe(sh.items.filter(x => x && (o.local || !x.v || !isHidden(x.v))));
     return { ...sh, items };
   }).filter(s => s && s.items && s.items.length);
   cur = d; cur.o = o;
@@ -1813,17 +1849,39 @@ function render(d, o = {}) {
     </div>`;
   }
   if (!h && songsOf(d).length && o.playAll !== false) H += `<div class="acts"><button class="btn" data-pa="0">${ic('play', 18)} Tocar tudo</button><button class="btn g" data-pa="1">${ic('shuffle', 18)} Aleatório</button></div>`;
-  d.shelves.forEach((sh, s) => {
-    const a = (LITE && (sh.car || sh.quick)) ? sh.items.slice(0, sh.quick ? 6 : 9) : sh.items, listy = !sh.car && a.filter(i => i.v).length > a.length / 2;
-    H += `<section>${sh.title ? `<h2><span>${esc(sh.title)}</span>${sh.moreHref ? `<a class="more" href="${sh.moreHref}">Mostrar tudo</a>` : ''}</h2>` : ''}` +
+  /* Progressivo: as primeiras prateleiras entram na hora e o resto
+     é montado em pedaços nos tempos livres do navegador. Montar
+     26 prateleiras x 20 cartões de uma vez travava o celular. */
+  const shelfHtml = (sh, s) => {
+    const a = sh.items, listy = !sh.car && a.filter(i => i.v).length > a.length / 2;
+    return `<section>${sh.title ? `<h2><span>${esc(sh.title)}</span>${sh.moreHref ? `<a class="more" href="${sh.moreHref}">Mostrar tudo</a>` : ''}</h2>` : ''}` +
       (a[0].k === 'mood' ? `<div class="moods">${a.map((it, i) => cardHtml(it, s, i)).join('')}</div>`
       : sh.quick ? `<div class="quick">${a.map((it, i) => rowHtml(it, i, s)).join('')}</div>`
       : listy ? `<div class="list">${a.map((it, i) => it.v ? rowHtml(it, i, s, sh.numbered) : '').join('')}</div>`
       : `<div class="car${sh.grid ? ' grid' : ''}">${a.map((it, i) => cardHtml(it, s, i)).join('')}</div>`) + '</section>';
-  });
+  };
+  const FIRST_SHELVES = LITE ? 4 : 6;
+  d.shelves.slice(0, FIRST_SHELVES).forEach((sh, s) => { H += shelfHtml(sh, s); });
+  const restShelves = d.shelves.slice(FIRST_SHELVES);
+  if (restShelves.length) H += '<div id="shelfRest"></div>';
   if (!d.shelves.length && !d.topArtist) H += o.empty || '<p class="hint">Nada para mostrar aqui.</p>';
   if (d.moreFn) H += '<div class="acts" style="justify-content:center;margin-top:22px"><button class="btn g" data-more="1">Carregar mais</button></div>';
   $('#view').innerHTML = H;
+  if (restShelves.length) {
+    const box = $('#shelfRest');
+    let idx = 0;
+    const myRender = ++renderSeq;
+    const chunk = () => {
+      if (myRender !== renderSeq || !box.isConnected) return;
+      const end = Math.min(idx + 4, restShelves.length);
+      let html = '';
+      for (; idx < end; idx++) html += shelfHtml(restShelves[idx], FIRST_SHELVES + idx);
+      box.insertAdjacentHTML('beforeend', html);
+      ui(true);
+      if (idx < restShelves.length) idleSoon(chunk, 700);
+    };
+    idleSoon(chunk, 350);
+  }
   if (d.topArtist) {
     const a = d.topArtist;
     $('#topArtist').onclick = e => { if (!e.target.closest('#topArtistSave')) location.hash = '#/artist/' + enc(a.id); };
@@ -1862,9 +1920,8 @@ function multi(list) {
     const shelves = list.map(l => ({ title: l[0], items: [], car: l[2] === 'list' ? 0 : 1, quick: l[2] === 'quick', moreHref: l[3] || '' }));
     let ok = 0;
     const out = () => ({ shelves: shelves.filter(s => s.items.length) });
-    for (let i = 0; i < list.length; i += 2) {
-      if (i >= 4) await new Promise(r => idleSoon(r, 250));
-      await Promise.all(list.slice(i, i + 2).map((l, j) =>
+    for (let i = 0; i < list.length; i += 3) {
+      await Promise.all(list.slice(i, i + 3).map((l, j) =>
         l[1]().then(items => { shelves[i + j].items = items; ok++; }).catch(() => {})));
       upd(out());
     }
@@ -1872,7 +1929,7 @@ function multi(list) {
     return out();
   };
 }
-const sq = (s, kind = 'songs', n = 16) => () => {
+const sq = (s, kind = 'songs', n = 24) => () => {
   const fn = { songs: searchSongs, videos: searchVideos, albums: searchAlbums, playlists: searchPlaylists, artists: searchArtists }[kind];
   return fn(s).then(r => r.items.slice(0, n));
 };
@@ -1892,34 +1949,70 @@ function homePre() {
   return `<div class="home-filters"><a class="chip on" href="#/home">Para você</a><a class="chip" href="#/search/pop/songs">Músicas</a><a class="chip" href="#/library/playlists">Playlists</a><a class="chip" href="#/search/artistas%20brasileiros/artists">Artistas</a><span>Seu universo musical, em um só lugar.</span></div>
   <div class="discover-hero"><img src="data:image/webp;base64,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" alt="Luzes verdes iluminando um show" fetchpriority="high"><div class="hero-copy"><span class="eyebrow"><i></i> DÊ PLAY NO SEU DIA</span><h2>Seu ritmo.<br>Do seu jeito.</h2><p>Redescubra seus favoritos e encontre o som<br class="desktop-br"> que combina com cada momento.</p><a class="btn grad" href="#/explore">${ic('play', 18)} Explorar músicas</a><a class="hero-secondary" href="#/library">Sua biblioteca ${ic('next', 14)}</a></div><span class="hero-note">ESCUTE. DESCUBRA. REPITA.</span></div>` + resume;
 }
+function shelvesFromApi(d) {
+  return (d.shelves || []).map(sh => ({
+    title: sh.title, car: 1, moreHref: sh.moreHref || '',
+    items: (sh.kind === 'albums' || sh.kind === 'playlists' || sh.kind === 'artists')
+      ? filterCollections(parseList(sh.items, fromPiped)).slice(0, 24)
+      : filterMusic(parseList(sh.items, fromPiped), 'song').slice(0, 20)
+  })).filter(sh => sh.items.length);
+}
 function homeLoader(upd) {
   const personal = [];
   const curV = curTrack() && curTrack().v;
   const quick = dedupe([...hist.slice(0, 8), ...likes.slice(0, 8)]).filter(x => x.v !== curV).slice(0, 12);
   if (quick.length) personal.push({ title: 'Escolhas rápidas', items: quick.map(x => ({ k: 'song', ...x })), quick: 1 });
-  if (artists.length) personal.push({ title: 'Seus artistas', items: artists.slice(0, 14), car: 1, moreHref: '#/library/artists' });
+  if (artists.length) personal.push({ title: 'Seus artistas', items: artists.slice(0, 20), car: 1, moreHref: '#/library/artists' });
   const histShelf = hist.filter(x => x.v !== curV).slice(0, 16);
   if (histShelf.length) personal.push({ title: 'Ouvir novamente', items: histShelf.map(x => ({ k: 'song', ...x })), car: 1, moreHref: '#/hist' });
   const mixes = [];
   if (hist[0] || likes[0]) mixes.push({ k: 'mix', t: 'Meu Supermix', seed: hist[0] || likes[0] });
   if (likes.length > 2) mixes.push({ k: 'mix', t: 'Só curtidas', queue: likes });
   if (likes[1] || hist[1]) mixes.push({ k: 'mix', t: 'Descobertas', seed: likes[1] || hist[1] });
-  mixes.push({ k: 'mix', t: 'Mix Sertanejo', query: 'sertanejo hits' }, { k: 'mix', t: 'Mix Funk', query: 'funk hits' }, { k: 'mix', t: 'Mix Pop', query: 'pop hits 2026' });
+  mixes.push(
+    { k: 'mix', t: 'Mix Sertanejo', query: 'sertanejo música oficial' }, { k: 'mix', t: 'Mix Funk', query: 'funk música official audio' },
+    { k: 'mix', t: 'Mix Pop', query: 'pop official audio 2026' }, { k: 'mix', t: 'Mix Phonk', query: 'phonk official audio' },
+    { k: 'mix', t: 'Mix Pagode', query: 'pagode música oficial' }, { k: 'mix', t: 'Mix Rock', query: 'rock official audio' },
+    { k: 'mix', t: 'Mix Reggae', query: 'reggae official audio' }, { k: 'mix', t: 'Mix Rap', query: 'rap nacional official audio' },
+    { k: 'mix', t: 'Mix Eletrônica', query: 'eletrônica official audio' }, { k: 'mix', t: 'Mix Gospel', query: 'gospel louvor official audio' });
   personal.push({ title: 'Mixes para você', items: mixes });
-  const m = multi([
-    ['Em alta no Brasil', trending, 'car', '#/charts'],
-    ['Sertanejo', sq('sertanejo hits')], ['Funk', sq('funk hits')], ['Pop', sq('pop hits 2026')],
-    ['Rock nacional', sq('rock nacional clássicos')], ['MPB', sq('mpb clássicos')],
-    ['Álbuns populares', sq('álbuns brasileiros', 'albums')], ['Playlists para você', sq('top hits brasil', 'playlists')]
-  ].slice(0, LITE ? 4 : 8));
-  const wrap = d => ({ shelves: [...personal, ...d.shelves] });
-  if (personal.length) upd(wrap({ shelves: [] }));
-  return m(d => upd(wrap(d))).then(wrap);
+  const wrap = shelves => ({ shelves: [...personal, ...shelves] });
+  if (personal.length) upd(wrap([]));
+  /* Um pedido só: /api/music?id=home já traz todas as prateleiras,
+     guardadas no cache da Vercel. Se falhar, monta do jeito antigo. */
+  return raceInstances('/home', 'home3', d => d && Array.isArray(d.shelves) && d.shelves.length)
+    .then(d => { const w = wrap(shelvesFromApi(d)); upd(w); return w; })
+    .catch(() => multi([
+      /* Sem a pasta api/ publicada: monta as MESMAS prateleiras por
+         busca direta, 3 por vez, aparecendo conforme chegam. */
+      ['Em alta no Brasil', trending, 'car', '#/charts'],
+      ['Mais tocadas', sq('músicas mais tocadas oficial audio')],
+      ['Lançamentos', sq('lançamento música nova official audio')],
+      ['Sertanejo', sq('sertanejo música oficial')], ['Funk', sq('funk música official audio')],
+      ['Pop', sq('pop official audio 2026')], ['Phonk', sq('phonk official audio')],
+      ['Pagode', sq('pagode música oficial')], ['Rock nacional', sq('rock nacional official audio')],
+      ['Rock internacional', sq('rock official audio classics')], ['MPB', sq('mpb official audio')],
+      ['Reggae', sq('reggae official audio')], ['Rap e trap', sq('rap nacional official audio')],
+      ['Eletrônica', sq('eletrônica official audio')], ['Forró e piseiro', sq('piseiro música oficial')],
+      ['Gospel', sq('gospel louvor official audio')], ['Samba', sq('samba música oficial')],
+      ['Axé', sq('axé música oficial')], ['Anos 80 e 90', sq('anos 80 official audio')],
+      ['Lo-fi', sq('lofi official audio')], ['Jazz e blues', sq('jazz official audio')],
+      ['Metal', sq('metal official audio')], ['K-pop', sq('kpop official audio')],
+      ['Infantil', sq('música infantil oficial')],
+      ['Álbuns populares', sq('álbuns brasileiros', 'albums')], ['Playlists para você', sq('top hits brasil', 'playlists')]
+    ])(d => upd(wrap(d.shelves))).then(d => wrap(d.shelves)));
 }
-const exploreLoader = upd => multi((LITE ? [['Playlists em alta', sq('top hits brasil', 'playlists')], ['Artistas populares', sq('artistas brasileiros', 'artists')]] : [
-  ['Playlists em alta', sq('top hits brasil', 'playlists')], ['Novos álbuns', sq('novos álbuns 2026', 'albums')],
-  ['Artistas populares', sq('artistas brasileiros', 'artists')], ['Lançamentos', sq('lançamentos 2026 músicas')]
-]))(d => upd({ shelves: [moodShelf, ...d.shelves] })).then(d => ({ shelves: [moodShelf, ...d.shelves] }));
+const exploreLoader = upd => raceInstances('/explore', 'explore3', d => d && Array.isArray(d.shelves) && d.shelves.length)
+  .then(d => { const out = { shelves: [moodShelf, ...shelvesFromApi(d)] }; upd(out); return out; })
+  .catch(() => multi([
+    ['Playlists em alta', sq('top hits brasil', 'playlists')], ['Novos álbuns', sq('novos álbuns 2026', 'albums')],
+    ['Artistas populares', sq('artistas brasileiros', 'artists')],
+    ['Lançamentos', sq('lançamento música nova official audio')],
+    ['Sertanejo', sq('sertanejo música oficial')], ['Funk', sq('funk música official audio')],
+    ['Phonk', sq('phonk official audio')], ['Pop', sq('pop official audio 2026')],
+    ['Rock', sq('rock official audio')], ['Reggae', sq('reggae official audio')],
+    ['Rap e trap', sq('rap nacional official audio')], ['Pagode', sq('pagode música oficial')]
+  ])(d => upd({ shelves: [moodShelf, ...d.shelves] })).then(d => ({ shelves: [moodShelf, ...d.shelves] })));
 
 function heroButtons(box, d) {
   const songs = songsOf(d), parts = [];
@@ -2137,7 +2230,7 @@ function settingsView() {
     </div>
     <div class="card2"><b>Sobre</b>
       <p class="sub" style="margin-top:6px"><b style="color:var(--tx)">Pobretify ${APP_VERSION}</b></p>
-      <p class="sub" style="margin-top:6px">Novidades da v21: capas quadradas tipo YouTube Music em alta qualidade (arte do álbum ampliada para 544x544 nos cartões; sem arte quadrada, hq 480x360; nunca o default.jpg 120x90) e novo destaque no início. Da v19/v20: só música de verdade nas listas (podcast, entrevista, trailer, react e shorts ficam fora), mesma música não se repete em versões diferentes nem entre prateleiras, busca ao vivo mais rápida, ocultar música, continuar ouvindo no início e atualização do app com botão.</p>
+      <p class="sub" style="margin-top:6px">Novidades da v30: busca sem travar — os filtros que respondiam erro depois de 7-10 segundos saíram do caminho, a busca ao vivo mostra músicas e artistas assim que chegam, a tela inicial monta em pedaços sem travar o celular e, se a pasta api/ não estiver publicada, o app busca direto nos dois servidores vivos (private.coffee e ducks.party) em corrida, do jeito do YTXTube. Da v29: cada prateleira com 14-20 músicas de verdade — a API troca consultas de compilação por música individual (official audio), junta segunda página/consulta reserva até encher e a busca faz o mesmo. Da v28: tela inicial cheia com todos os gêneros (phonk, reggae, rap, eletrônica, forró, samba, axé, anos 80/90, lo-fi, jazz, metal, k-pop, infantil e mais), mais mixes e nenhuma prateleira cortada por repetição com outra. Da v27: API no formato /api/music?id=... com id=home e id=explore trazendo todas as prateleiras de uma vez, guardadas no cache da Vercel. Da v26: tela cheia de músicas — todas as prateleiras também no celular, busca juntando duas páginas de resultados e limites de exibição maiores. Da v25: removidos os caminhos Invidious que só devolviam erro 502 e atrasavam a tela inicial; tudo pelo proxy com a fonte que funciona. Da v24: tudo pelo proxy do próprio site (/api/music) — o navegador não chama mais nenhum servidor de dados direto, nem para letras. Da v23: busca rápida de verdade — os filtros music_* do servidor quebraram (erro depois de ~9s) e o app agora usa primeiro os filtros que respondem em ~1s, com o proxy trocando o filtro sozinho se precisar. Da v22: barra de progresso grande no Tocando Agora (arraste para avançar/voltar, com −10s/+10s) e proxy de dados no próprio site da Vercel (/api/music), sem os erros de CORS e com busca mais rápida. Da v21: capas quadradas tipo YouTube Music em alta qualidade (arte do álbum ampliada para 544x544 nos cartões; sem arte quadrada, hq 480x360; nunca o default.jpg 120x90) e novo destaque no início. Da v19/v20: só música de verdade nas listas (podcast, entrevista, trailer, react e shorts ficam fora), mesma música não se repete em versões diferentes nem entre prateleiras, busca ao vivo mais rápida, ocultar música, continuar ouvindo no início e atualização do app com botão.</p>
       <p class="sub" style="margin-top:6px">Pobretify é um player pessoal, sem conta e sem login. Quem toca é só o player oficial do YouTube incorporado (anúncios podem aparecer). Como é o YouTube que controla a reprodução, minimizar o app ou apagar a tela pode pausar a música — não é o YouTube Premium. A busca usa vários servidores de dados com caminhos alternativos; se um cair, o app tenta outro.</p>
     </div></div>`;
   const si = $('#setInstall'); if (si) si.onclick = doInstall;
@@ -2241,7 +2334,7 @@ function route() {
     const out = { ...d, plItem: { k: /^OLAK/.test(id) ? 'album' : 'playlist', id, t: d.header.t, s: d.header.s, img: d.header.img, a: d.header.a, aid: d.header.aid } };
     if (d.header.a) {
       const more = await artistAlbums(d.header.a, d.header.aid).catch(() => []);
-      const others = more.filter(x => x.id !== id).slice(0, 14);
+      const others = more.filter(x => x.id !== id).slice(0, 20);
       if (others.length) out.shelves = [...d.shelves, { title: 'Mais de ' + d.header.a, items: others, car: 1, moreHref: d.header.aid ? `#/artist/${enc(d.header.aid)}/albums` : '' }];
     }
     return out;
@@ -2347,7 +2440,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   });
 }
 
-/* ================= Início ================ */
+/* ================= Início ================= */
 $$('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic, +e.dataset.s || 20); });
 function applyTheme() {
   const saved = String(store.get('theme', ''));
