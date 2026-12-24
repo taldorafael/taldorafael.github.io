@@ -435,7 +435,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 (() => {
 'use strict';
 /* Versão do app: atualizar JUNTO com o CACHE do sw.js (pobretify-vN). */
-const APP_VERSION = 'v30';
+const APP_VERSION = 'v31';
 /* Polyfills de runtime (sintaxe moderna removida abaixo: sem optional chaining nem nullish).
    Minimo honesto: Chrome 66+ (async/await, fetch, CSS grid/variaveis).
    Abaixo disso o bootMsg explica em vez de tela branca. */
@@ -507,9 +507,11 @@ const ic = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" f
 /* Capas quadradas em alta qualidade, como no YouTube Music.
    Ordem de preferência:
    1. arte quadrada do servidor (álbum/artista/playlist), ampliada
-      para 544x544 no cartão e 240x240 na lista;
-   2. miniatura do vídeo: hqdefault (480x360) no cartão,
-      mqdefault (320x180) na lista.
+      para 720x720 no cartão e 360x360 na lista;
+   2. miniatura do vídeo na MELHOR resolução: maxresdefault
+      (1280x720) no cartão, hqdefault (480x360) na lista.
+      Vídeo sem maxres desce sozinho para hq e depois mq
+      (tratado no erro/carregamento da imagem).
    default.jpg (120x90) nunca é usado, nem no modo leve.
    Os endereços com ?sqp=...&rs=... que o YouTube Music mostra são
    assinados para aquela imagem específica; quando o servidor manda
@@ -522,8 +524,8 @@ const upgradeImg = (u, big) => {
   if (!u) return '';
   if (/studio_square_thumbnail/.test(u)) return u; /* endereço assinado: não mexer */
   const yt = /i\.ytimg\.com\/vi\/([\w-]{11})\//.exec(u);
-  if (yt) return `https://i.ytimg.com/vi/${yt[1]}/${big ? 'hqdefault' : 'mqdefault'}.jpg`;
-  const px = big ? 544 : 240;
+  if (yt) return `https://i.ytimg.com/vi/${yt[1]}/${big ? 'maxresdefault' : 'hqdefault'}.jpg`;
+  const px = big ? 720 : 360;
   return u
     .replace(/=w\d+-h\d+[^?\s]*/, `=w${px}-h${px}-l90-rj`)
     .replace(/=s\d+(-[a-z0-9-]+)?(?=$|\?)/i, `=s${px}-c-k-c0x00ffffff-no-rj`);
@@ -531,7 +533,7 @@ const upgradeImg = (u, big) => {
 const imgOf = (i, big) => {
   if (!i) return '';
   if (i.img && isSquareArt(i.img)) return upgradeImg(i.img, big && !SAVE_DATA);
-  if (i.v) return `https://i.ytimg.com/vi/${i.v}/${big && !SAVE_DATA ? 'hqdefault' : 'mqdefault'}.jpg`;
+  if (i.v) return `https://i.ytimg.com/vi/${i.v}/${SAVE_DATA ? 'mqdefault' : big ? 'maxresdefault' : 'hqdefault'}.jpg`;
   return upgradeImg(i.img, big && !SAVE_DATA);
 };
 const slim = x => ({ k: x.k || 'song', v: x.v || '', id: x.id || '', t: x.t || '', s: x.s || '', d: x.d || '', img: x.img || '', a: x.a || '', aid: x.aid || '', o: x.o ? 1 : 0 });
@@ -618,13 +620,24 @@ function dedupe(a) {
 }
 let toastT;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3000); }
+function imgFallback(i) {
+  if (!i.dataset.v) { if (!i.dataset.f) { i.dataset.f = 1; i.src = PIX; } return; }
+  if (/maxresdefault/.test(i.src)) i.src = `https://i.ytimg.com/vi/${i.dataset.v}/hqdefault.jpg`;
+  else if (/hqdefault/.test(i.src)) i.src = `https://i.ytimg.com/vi/${i.dataset.v}/mqdefault.jpg`;
+  else if (!i.dataset.f) { i.dataset.f = 1; i.src = PIX; }
+}
 addEventListener('error', e => {
   const i = e.target;
   if (!i || i.tagName !== 'IMG') return;
   if (i.id === 'npCover') { coverFallback(i); return; }
-  if (i.dataset.f) return;
-  i.dataset.f = 1;
-  i.src = (i.dataset.v && !/mqdefault/.test(i.src)) ? `https://i.ytimg.com/vi/${i.dataset.v}/mqdefault.jpg` : PIX;
+  imgFallback(i);
+}, true);
+/* maxres que não existe às vezes volta 200 com placeholder
+   120x90 em vez de erro: detecta pelo tamanho natural e desce. */
+addEventListener('load', e => {
+  const i = e.target;
+  if (!i || i.tagName !== 'IMG' || i.id === 'npCover' || !i.dataset.v) return;
+  if (/maxresdefault/.test(i.src) && i.naturalWidth > 0 && i.naturalWidth <= 120) imgFallback(i);
 }, true);
 /* Capa do Tocando Agora: tenta a melhor imagem e desce sem loopar
    (img da faixa -> maxres -> hq -> mq -> transparente). */
@@ -2235,7 +2248,7 @@ function settingsView() {
     </div>
     <div class="card2"><b>Sobre</b>
       <p class="sub" style="margin-top:6px"><b style="color:var(--tx)">Pobretify ${APP_VERSION}</b></p>
-      <p class="sub" style="margin-top:6px">Novidades da v30: busca sem travar — os filtros que respondiam erro depois de 7-10 segundos saíram do caminho, a busca ao vivo mostra músicas e artistas assim que chegam, a tela inicial monta em pedaços sem travar o celular e, se a pasta api/ não estiver publicada, o app busca direto nos dois servidores vivos (private.coffee e ducks.party) em corrida, do jeito do YTXTube. Da v29: cada prateleira com 14-20 músicas de verdade — a API troca consultas de compilação por música individual (official audio), junta segunda página/consulta reserva até encher e a busca faz o mesmo. Da v28: tela inicial cheia com todos os gêneros (phonk, reggae, rap, eletrônica, forró, samba, axé, anos 80/90, lo-fi, jazz, metal, k-pop, infantil e mais), mais mixes e nenhuma prateleira cortada por repetição com outra. Da v27: API no formato /api/music?id=... com id=home e id=explore trazendo todas as prateleiras de uma vez, guardadas no cache da Vercel. Da v26: tela cheia de músicas — todas as prateleiras também no celular, busca juntando duas páginas de resultados e limites de exibição maiores. Da v25: removidos os caminhos Invidious que só devolviam erro 502 e atrasavam a tela inicial; tudo pelo proxy com a fonte que funciona. Da v24: tudo pelo proxy do próprio site (/api/music) — o navegador não chama mais nenhum servidor de dados direto, nem para letras. Da v23: busca rápida de verdade — os filtros music_* do servidor quebraram (erro depois de ~9s) e o app agora usa primeiro os filtros que respondem em ~1s, com o proxy trocando o filtro sozinho se precisar. Da v22: barra de progresso grande no Tocando Agora (arraste para avançar/voltar, com −10s/+10s) e proxy de dados no próprio site da Vercel (/api/music), sem os erros de CORS e com busca mais rápida. Da v21: capas quadradas tipo YouTube Music em alta qualidade (arte do álbum ampliada para 544x544 nos cartões; sem arte quadrada, hq 480x360; nunca o default.jpg 120x90) e novo destaque no início. Da v19/v20: só música de verdade nas listas (podcast, entrevista, trailer, react e shorts ficam fora), mesma música não se repete em versões diferentes nem entre prateleiras, busca ao vivo mais rápida, ocultar música, continuar ouvindo no início e atualização do app com botão.</p>
+      <p class="sub" style="margin-top:6px">Novidades da v31: capas na melhor resolução que o YouTube entrega — cartão em maxresdefault (1280x720) com descida automática para hq/mq quando o vídeo não tem maxres, lista em hqdefault (480x360) e arte quadrada de álbum/artista ampliada para 720x720. Da v30: busca sem travar — os filtros que respondiam erro depois de 7-10 segundos saíram do caminho, a busca ao vivo mostra músicas e artistas assim que chegam, a tela inicial monta em pedaços sem travar o celular e, se a pasta api/ não estiver publicada, o app busca direto nos dois servidores vivos (private.coffee e ducks.party) em corrida, do jeito do YTXTube. Da v29: cada prateleira com 14-20 músicas de verdade — a API troca consultas de compilação por música individual (official audio), junta segunda página/consulta reserva até encher e a busca faz o mesmo. Da v28: tela inicial cheia com todos os gêneros (phonk, reggae, rap, eletrônica, forró, samba, axé, anos 80/90, lo-fi, jazz, metal, k-pop, infantil e mais), mais mixes e nenhuma prateleira cortada por repetição com outra. Da v27: API no formato /api/music?id=... com id=home e id=explore trazendo todas as prateleiras de uma vez, guardadas no cache da Vercel. Da v26: tela cheia de músicas — todas as prateleiras também no celular, busca juntando duas páginas de resultados e limites de exibição maiores. Da v25: removidos os caminhos Invidious que só devolviam erro 502 e atrasavam a tela inicial; tudo pelo proxy com a fonte que funciona. Da v24: tudo pelo proxy do próprio site (/api/music) — o navegador não chama mais nenhum servidor de dados direto, nem para letras. Da v23: busca rápida de verdade — os filtros music_* do servidor quebraram (erro depois de ~9s) e o app agora usa primeiro os filtros que respondem em ~1s, com o proxy trocando o filtro sozinho se precisar. Da v22: barra de progresso grande no Tocando Agora (arraste para avançar/voltar, com −10s/+10s) e proxy de dados no próprio site da Vercel (/api/music), sem os erros de CORS e com busca mais rápida. Da v21: capas quadradas tipo YouTube Music em alta qualidade (arte do álbum ampliada para 544x544 nos cartões; sem arte quadrada, hq 480x360; nunca o default.jpg 120x90) e novo destaque no início. Da v19/v20: só música de verdade nas listas (podcast, entrevista, trailer, react e shorts ficam fora), mesma música não se repete em versões diferentes nem entre prateleiras, busca ao vivo mais rápida, ocultar música, continuar ouvindo no início e atualização do app com botão.</p>
       <p class="sub" style="margin-top:6px">Pobretify é um player pessoal, sem conta e sem login. Quem toca é só o player oficial do YouTube incorporado (anúncios podem aparecer). Como é o YouTube que controla a reprodução, minimizar o app ou apagar a tela pode pausar a música — não é o YouTube Premium. A busca usa vários servidores de dados com caminhos alternativos; se um cair, o app tenta outro.</p>
     </div></div>`;
   const si = $('#setInstall'); if (si) si.onclick = doInstall;
