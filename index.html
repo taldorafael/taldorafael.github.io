@@ -1,1 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="Rafael — desenvolvedor. Crio apps e ferramentas web: Pobretify, Clipa, Moldurar Vídeos e mais.">
+<title>Rafael · Desenvolvedor</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="Rafael · Desenvolvedor">
+<meta property="og:description" content="Apps e ferramentas web criados por mim: Pobretify, Clipa, Moldurar Vídeos e mais.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://taldorafael.github.io/foto.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--s1:#12121a;--s2:#1a1a26;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --tx:#f4f4f8;--tx2:#a7a7ba;--tx3:#6d6d82;
+  --green:#1ed760;--blue:#5b8cff;--mint:#34d399;--pink:#ff4d8d;--amber:#ffb020;--violet:#a78bfa;
+  --font:'Inter',system-ui,-apple-system,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100dvh;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(560px 380px at 18% -6%,rgba(30,215,96,.16),transparent 65%),
+  radial-gradient(620px 420px at 88% 4%,rgba(91,140,255,.16),transparent 65%),
+  radial-gradient(700px 520px at 50% 112%,rgba(255,77,141,.10),transparent 65%)}
+.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:56px 20px calc(44px + env(safe-area-inset-bottom))}
+.hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:40px}
+.avatar{position:relative;width:136px;height:136px}
+.avatar::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 210deg,var(--green),var(--blue),var(--pink),var(--amber),var(--green));animation:spin 9s linear infinite}
+.avatar img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid var(--bg);display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.avatar::before{animation:none}*{transition:none!important}}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--tx2);border:1px solid var(--line2);background:rgba(255,255,255,.04);padding:5px 13px;border-radius:99px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(30,215,96,.5);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(30,215,96,0)}100%{box-shadow:0 0 0 0 rgba(30,215,96,0)}}
+h1{font-size:clamp(38px,8vw,58px);font-weight:900;letter-spacing:-.04em;line-height:1.02}
+h1 .grad{background:linear-gradient(92deg,var(--green),var(--blue) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.role{font-size:clamp(16px,3.6vw,20px);font-weight:700;color:var(--tx)}
+.bio{color:var(--tx2);font-size:15.5px;max-width:540px}
+.socials{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:4px}
+.socials a{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;padding:10px 17px;border-radius:99px;border:1px solid var(--line2);background:var(--s1);transition:transform .15s,border-color .15s,background .15s}
+.socials a:hover{transform:translateY(-2px);border-color:var(--tx3);background:var(--s2)}
+.socials svg{width:17px;height:17px;flex:none}
+.socials a.main{background:var(--tx);color:#0a0a0f;border-color:transparent}
+h2{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin:38px 0 14px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:9px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px;transition:transform .16s,border-color .16s,background .16s}
+.card:hover{transform:translateY(-3px);background:var(--s2)}
+.card .top{display:flex;align-items:center;justify-content:space-between}
+.ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#0a0a0f}
+.ic svg{width:25px;height:25px}
+.arrow{color:var(--tx3);transition:transform .16s,color .16s}
+.card:hover .arrow{transform:translate(3px,-3px);color:var(--tx)}
+.card h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.card p{font-size:13.5px;color:var(--tx2);flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:11px;font-weight:600;color:var(--tx2);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:3px 9px;border-radius:99px}
+.open{font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;margin-top:2px}
+.c-green .ic{background:var(--green)}.c-green:hover{border-color:rgba(30,215,96,.55)}.c-green .open{color:var(--green)}
+.c-blue .ic{background:var(--blue);color:#fff}.c-blue:hover{border-color:rgba(91,140,255,.55)}.c-blue .open{color:var(--blue)}
+.c-mint .ic{background:var(--mint)}.c-mint:hover{border-color:rgba(52,211,153,.55)}.c-mint .open{color:var(--mint)}
+.c-pink .ic{background:var(--pink);color:#fff}.c-pink:hover{border-color:rgba(255,77,141,.55)}.c-pink .open{color:var(--pink)}
+.c-amber .ic{background:var(--amber)}.c-amber:hover{border-color:rgba(255,176,32,.55)}.c-amber .open{color:var(--amber)}
+.c-violet .ic{background:var(--violet)}.c-violet:hover{border-color:rgba(167,139,250,.55)}.c-violet .open{color:var(--violet)}
+.stack{display:flex;flex-wrap:wrap;gap:8px}
+.stack span{font-size:12.5px;font-weight:600;color:var(--tx2);border:1px solid var(--line);background:var(--s1);padding:7px 13px;border-radius:99px}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--line);text-align:center;color:var(--tx3);font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+footer b{color:var(--tx2)}
+@media(max-width:520px){.wrap{padding-top:40px}.grid{grid-template-columns:1fr}.avatar{width:118px;height:118px}}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="wrap">
 
+  <header class="hero">
+    <div class="avatar"><img src="foto.jpg" alt="Foto de Rafael" width="136" height="136"></div>
+    <span class="pill"><i></i> Desenvolvendo e publicando</span>
+    <h1>Rafael<span class="grad">.</span></h1>
+    <p class="role">Desenvolvedor</p>
+    <p class="bio">Crio apps e ferramentas web que rodam direto no navegador — música, vídeo, legendas automáticas e automações. Tudo que eu desenvolvo e publico fica aqui.</p>
+    <nav class="socials" aria-label="Links">
+      <a class="main" href="https://github.com/taldorafael" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.27.41 1.12 1.06 2.31 0 1.67-.01 3.01-.01 3.42 0 .34.23.74.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        GitHub
+      </a>
+      <a href="https://www.instagram.com/taldorafael/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/></svg>
+        @taldorafael
+      </a>
+    </nav>
+  </header>
+
+  <h2>Meus projetos aqui</h2>
+  <main class="grid">
+    <a class="card c-green" href="pobretify/">
+      <div class="top">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </div>
+      <h3>Pobretify</h3>
+      <p>Meu player de música: busca, prateleiras por gênero, playlists, letras sincronizadas e capas em alta resolução. Instala como app no celular.</p>
+      <div class="tags"><span>Música</span><span>PWA</span><span>Playlists</span></div>
+      <span class="open">Abrir o Pobretify →</span>
+    </a>
+
+    <a class="card c-blue" href="clipa/">
+      <div class="top">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h6M7 15.5h10"/></svg></span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </div>
+      <h3>Clipa</h3>
+      <p>Legendas virais automáticas palavra por palavra, com IA rodando no próprio navegador. Estilos estilo CapCut e exportação em vídeo.</p>
+      <div class="tags"><span>IA local</span><span>Whisper</span><span>Vídeo</span></div>
+      <span class="open">Abrir o Clipa →</span>
+    </a>
+
+    <a class="card c-mint" href="moldurar-videos/">
+      <div class="top">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </div>
+      <h3>Moldurar Vídeos</h3>
+      <p>Crie ou envie uma moldura e aplique em vários vídeos de uma vez, com FFmpeg rodando no navegador. Sem upload, 100% local.</p>
+      <div class="tags"><span>FFmpeg</span><span>Em massa</span><span>Vídeo</span></div>
+      <span class="open">Abrir o Moldurar →</span>
+    </a>
+  </main>
+
+  <h2>Com o que eu trabalho</h2>
+  <div class="stack">
+    <span>JavaScript</span><span>HTML &amp; CSS</span><span>PWA</span><span>FFmpeg.wasm</span>
+    <span>IA no navegador</span><span>APIs</span><span>Automação</span><span>GitHub Pages</span><span>Vercel</span>
+  </div>
+
+  <footer>
+    <p><b>Rafael</b> · desenvolvedor</p>
+    <p>taldorafael.github.io — feito por mim, hospedado no GitHub Pages.</p>
+  </footer>
+</div>
+</body>
+</html>
