@@ -1,0 +1,64 @@
+MOLDURAR VÍDEOS (GitHub Pages)
+
+NOME DA PASTA: moldurar-videos
+Endereço depois de subir: https://taldorafael.github.io/moldurar-videos/
+
+COMO SUBIR
+1. Descompacte o ZIP (ele já vem com a pasta moldurar-videos pronta).
+2. No repositório taldorafael.github.io, Add file > Upload files
+   e arraste a pasta moldurar-videos INTEIRA para a raiz.
+3. Commit changes. Em 1-2 minutos abre em
+   https://taldorafael.github.io/moldurar-videos/
+4. Na primeira visita a página recarrega sozinha uma vez: é o
+   service worker ligando o isolamento que o FFmpeg rápido
+   (multi-thread) exige. Depois disso fica normal e instalável
+   como app (menu do navegador > Adicionar à tela inicial).
+
+O QUE TEM NA PASTA (tudo que precisa para funcionar)
+moldurar-videos/
+  index.html            o app inteiro (moldura, fila, FFmpeg)
+  fotoperfil.png        foto padrão do template (antes vinha
+                        do site da Vercel; agora é local)
+  manifest.webmanifest  nome/ícone do app instalável
+  sw.js                 cache + cabeçalhos COOP/COEP (abaixo)
+  icons/                ícones 192/512/maskable/apple
+  LEIA-ME.txt           este arquivo
+Não precisa de servidor nem chave: o FFmpeg.wasm baixa do
+unpkg na primeira vez (~25 MB) e o JSZip do cdnjs só quando
+você baixa todos de uma vez. Fontes do Google Fonts.
+
+POR QUE O sw.js É OBRIGATÓRIO AQUI
+Na Vercel seu site manda os cabeçalhos COOP/COEP que liberam o
+SharedArrayBuffer, e o FFmpeg multi-thread só carrega com
+isso. O GitHub Pages NÃO deixa configurar cabeçalho. O sw.js
+desta pasta adiciona esses cabeçalhos nas respostas e a
+página recarrega uma vez já isolada. Se mesmo assim o
+navegador não isolar, o app cai sozinho para o núcleo
+single-thread do FFmpeg (funciona, só processa mais devagar)
+em vez de dar erro ao carregar.
+
+AJUSTES FEITOS NESTA VERSÃO (mesmo app que você mandou)
+- Área do vídeo com dimensão ímpar (a padrão era 926x1269)
+  fazia o libx264/yuv420p falhar; agora arredonda para par.
+- Áudio convertido para AAC (copiar o áudio original quebrava
+  o MP4 quando o vídeo vinha com áudio Opus/WebM).
+- Foto de perfil padrão local e de verdade na moldura gerada
+  (antes o preview mostrava a foto, mas a moldura saía com
+  degradê se você não enviasse uma foto).
+- Logo volta para a própria pasta (antes ia para a raiz do
+  site, que é o Pobretify).
+- Tela não apaga processando (WakeLock) e fechar a aba no
+  meio avisa antes.
+- Processar de novo não apaga os resultados anteriores da
+  lista; nome do ZIP virou moldurar-videos-....
+- Nomes de arquivo escapados na tela (um vídeo com < no nome
+  quebrava a lista), zoom liberado no celular, app instalável.
+- Nada removido: mesmos 61 ids de tela do original.
+
+LIMITES HONESTOS
+- Processar vídeo no navegador é pesado: vídeo longo ou
+  muitos de uma vez no celular pode demorar e esquentar.
+  Use aba aberta e, se puder, na tomada.
+- Primeira vez baixa o FFmpeg (~25 MB) — use Wi-Fi.
+- Só o teste no seu Samsung confirma a velocidade real e se
+  o isolamento ligou (some o aviso amarelo de single-thread).
