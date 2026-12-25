@@ -1,0 +1,24 @@
+CLIPA NOVO (do zero) — taldorafael.github.io/clipa/
+
+Substitua a pasta clipa inteira no repositório por esta
+(index.html, sw.js, manifest.webmanifest, icons/ e fonts/).
+A pasta fonts/ é obrigatória: é a fonte que o FFmpeg usa para
+queimar a legenda no vídeo.
+
+COMO FUNCIONA
+1. Envie o vídeo (MP4/MOV/WebM).
+2. Gere a legenda automática (IA no navegador; primeira vez
+   baixa o modelo ~40 MB), importe um SRT ou adicione linhas
+   na mão. Dá para corrigir texto e tempos.
+3. Escolha estilo, tamanho e posição vendo no preview.
+4. Baixe: o FFmpeg queima a legenda por cima do vídeo
+   original e entrega MP4 de verdade (H.264 + AAC).
+   Nunca sai WebM — se algo falhar, ele avisa e você tenta
+   de novo, sem baixar arquivo errado.
+
+OBSERVAÇÕES
+- Primeira exportação baixa o FFmpeg (~30 MB); depois cache.
+- Vídeo longo demora: é codificação de verdade, igual ao
+  Moldurar Vídeos. Mostra %, tempo decorrido e estimativa.
+- Mantenha a aba aberta e a tela ligada até terminar.
+- Saída no tamanho do vídeo original (teto 1080 de largura).

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="description" content="Clipa — envie o vídeo, gere a legenda e baixe em MP4 com a legenda por cima do vídeo original.">
+<title>Clipa — legenda no vídeo, MP4 de verdade</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b0d12;--s1:#141824;--s2:#1c2233;--line:rgba(255,255,255,.09);--tx:#f4f6fb;--tx2:#a8b0c2;--ac:#ffd60a;--green:#1ed760;--red:#ff5470;--font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100dvh;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;color:var(--tx)}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px calc(36px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--ac);display:grid;place-items:center;color:#111;font-weight:900;font-size:22px}
+header h1{font-size:24px;font-weight:900;letter-spacing:-.03em}
+header p{color:var(--tx2);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);margin-bottom:12px}
+.drop{border:2px dashed rgba(255,255,255,.2);border-radius:16px;padding:34px 18px;text-align:center;color:var(--tx2);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--ac);background:rgba(255,214,10,.05)}
+.drop b{color:var(--tx);display:block;font-size:17px;margin-bottom:5px}
+.stage{position:relative;background:#000;border-radius:16px;overflow:hidden;display:none}
+.stage.on{display:block}
+.stage video{width:100%;max-height:68dvh;display:block;background:#000}
+.cap{position:absolute;left:6%;right:6%;transform:translateY(-50%);text-align:center;font-weight:900;line-height:1.18;pointer-events:none;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.85),2px 0 0 #000,-2px 0 0 #000}
+.cap span{transition:color .08s}
+.cap .on{color:var(--hl,#ffd60a)}
+.cap.box span{background:rgba(0,0,0,.78);padding:.06em .22em;border-radius:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--s2);color:var(--tx);font-weight:700;font-size:14px;padding:12px 17px;border-radius:13px;transition:transform .12s,opacity .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.pri{background:var(--ac);color:#111;border-color:transparent}
+.btn.green{background:var(--green);color:#06280f;border-color:transparent;font-size:16px;padding:15px 22px;width:100%}
+.btn.danger{background:transparent;color:var(--red);border-color:rgba(255,84,112,.5)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ctl label{font-size:12px;font-weight:700;color:var(--tx2);display:flex;flex-direction:column;gap:6px}
+.ctl select,.ctl input[type=range]{width:100%}
+.ctl select{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+input[type=range]{accent-color:var(--ac)}
+.check{flex-direction:row!important;align-items:center;gap:8px!important;font-size:13px!important;color:var(--tx)!important;padding-top:20px}
+.check input{width:19px;height:19px;accent-color:var(--ac)}
+.lines{display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow:auto;padding-right:2px}
+.line{display:grid;grid-template-columns:64px 64px 1fr 34px;gap:7px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.line.cur{border-color:var(--ac)}
+.line input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;min-width:0}
+.line .del{background:none;border:0;color:var(--red);font-size:17px}
+.empty{color:var(--tx2);font-size:13.5px;text-align:center;padding:22px 10px}
+.status{display:none;margin-top:13px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:13.5px}
+.status.on{display:block}
+.bar{height:10px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-bottom:9px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--green));border-radius:99px;transition:width .25s}
+.mut{color:var(--tx2);font-size:12.5px;margin-top:10px;line-height:1.55}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#222a3d;color:var(--tx);border:1px solid var(--line);padding:13px 19px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:min(92vw,560px);text-align:center;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{border-color:rgba(255,84,112,.6)}
+.stack{display:flex;flex-direction:column;gap:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">C</div>
+    <div>
+      <h1>Clipa</h1>
+      <p>Envie o vídeo, gere a legenda e baixe em <b>MP4</b> com a legenda por cima do vídeo original.</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1 · Seu vídeo</h2>
+      <div class="drop" id="drop" role="button" tabindex="0">
+        <b>Toque para enviar o vídeo</b>
+        MP4, MOV ou WebM · fica só no seu aparelho
+      </div>
+      <input type="file" id="file" accept="video/*,.mp4,.mov,.webm,.mkv" hidden>
+      <div class="stage" id="stage">
+        <video id="vid" controls playsinline preload="metadata"></video>
+        <div class="cap" id="cap"></div>
+      </div>
+      <p class="mut" id="fileInfo"></p>
+
+      <h2 style="margin-top:20px">Estilo da legenda</h2>
+      <div class="ctl">
+        <label>Estilo
+          <select id="preset">
+            <option value="amarelo">Amarelo viral</option>
+            <option value="verde">Verde</option>
+            <option value="rosa">Rosa</option>
+            <option value="caixa">Branco com caixa preta</option>
+          </select>
+        </label>
+        <label>Tamanho <input type="range" id="size" min="4.5" max="11" step="0.25" value="7.5"></label>
+        <label>Posição (altura) <input type="range" id="pos" min="45" max="92" step="1" value="78"></label>
+        <label class="check"><input type="checkbox" id="upper" checked> MAIÚSCULAS</label>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <h2>2 · Legenda</h2>
+        <div class="row">
+          <button class="btn pri" id="autoBtn">Gerar legenda automática</button>
+          <button class="btn" id="srtBtn">Importar SRT</button>
+          <input type="file" id="srtFile" accept=".srt,.vtt,text/plain" hidden>
+          <button class="btn" id="addBtn">+ Adicionar linha</button>
+        </div>
+        <p class="mut">A automática usa IA no próprio navegador (primeira vez baixa o modelo, ~40 MB). Você pode corrigir qualquer linha abaixo: toque numa linha para ver no vídeo.</p>
+        <div class="lines" id="lines" style="margin-top:13px">
+          <div class="empty">Nenhuma legenda ainda.<br>Envie o vídeo e gere a legenda automática.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3 · Baixar</h2>
+        <button class="btn green" id="exportBtn">Baixar vídeo em MP4 com legenda</button>
+        <div class="status" id="status">
+          <div class="bar"><i id="fill"></i></div>
+          <div id="statusMsg">Preparando…</div>
+          <div class="row" style="margin-top:11px">
+            <button class="btn danger" id="cancelBtn">Cancelar</button>
+          </div>
+        </div>
+        <p class="mut">A legenda é queimada por cima do vídeo original pelo FFmpeg (o mesmo motor do Moldurar Vídeos) e o resultado é <b>MP4 de verdade</b> — nunca WebM. A primeira vez baixa o FFmpeg (~30 MB); depois fica em cache. Mantenha esta aba aberta até terminar.</p>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const state = { file: null, url: '', lines: [], dur: 0, vw: 0, vh: 0, busy: false, cancel: false };
+const PRESETS = {
+  amarelo: { hl: '#ffd60a', box: false },
+  verde:   { hl: '#1ed760', box: false },
+  rosa:    { hl: '#ff4d8d', box: false },
+  caixa:   { hl: '#ffd60a', box: true }
+};
+let toastT;
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'on' + (err ? ' err' : '');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.className = '', 4600);
+}
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- vídeo ---------- */
+const vid = $('#vid'), cap = $('#cap');
+function setFile(f) {
+  if (!f) return;
+  if (!/^video\//.test(f.type) && !/\.(mp4|mov|webm|mkv)$/i.test(f.name)) return toast('Envie um arquivo de vídeo.', true);
+  state.file = f;
+  if (state.url) URL.revokeObjectURL(state.url);
+  state.url = URL.createObjectURL(f);
+  vid.src = state.url;
+  $('#drop').style.display = 'none';
+  $('#stage').classList.add('on');
+  $('#fileInfo').textContent = f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB';
+}
+$('#drop').onclick = () => $('#file').click();
+$('#drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') $('#file').click(); };
+$('#file').onchange = e => setFile(e.target.files[0]);
+['dragover', 'dragleave', 'drop'].forEach(ev => $('#drop').addEventListener(ev, e => {
+  e.preventDefault();
+  $('#drop').classList.toggle('over', ev === 'dragover');
+  if (ev === 'drop' && e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+}));
+vid.addEventListener('loadedmetadata', () => {
+  state.dur = vid.duration || 0;
+  state.vw = vid.videoWidth || 0;
+  state.vh = vid.videoHeight || 0;
+  $('#fileInfo').textContent += ` · ${state.vw}×${state.vh} · ${fmt(state.dur)}`;
+  fitCap();
+});
+window.addEventListener('resize', fitCap);
+
+/* ---------- legenda: modelo e preview ---------- */
+function wordsOf(line) {
+  if (line.words && line.words.length) return line.words;
+  const ws = line.text.split(/\s+/).filter(Boolean);
+  const span = Math.max(0.1, line.e - line.s);
+  return ws.map((t, i) => ({ t, s: line.s + span * i / ws.length, e: line.s + span * (i + 1) / ws.length }));
+}
+function lineAt(t) { return state.lines.find(l => t >= l.s && t < l.e) || null; }
+function fitCap() {
+  const w = $('#stage').clientWidth || 360;
+  cap.style.fontSize = Math.max(13, w * (+$('#size').value) / 100) + 'px';
+  cap.style.top = $('#pos').value + '%';
+  const p = PRESETS[$('#preset').value];
+  cap.style.setProperty('--hl', p.hl);
+  cap.classList.toggle('box', p.box);
+}
+let capKey = '';
+function drawCap() {
+  const t = vid.currentTime || 0;
+  const line = lineAt(t);
+  if (!line) { if (capKey) { cap.innerHTML = ''; capKey = ''; } return; }
+  const ws = wordsOf(line);
+  let act = -1;
+  ws.forEach((w, i) => { if (t >= w.s) act = i; });
+  const key = line.s + '|' + act + '|' + $('#upper').checked;
+  if (key === capKey) return;
+  capKey = key;
+  cap.innerHTML = ws.map((w, i) =>
+    `<span class="${i === act ? 'on' : ''}">${esc($('#upper').checked ? w.t.toUpperCase() : w.t)}</span>`).join(' ');
+  document.querySelectorAll('.line').forEach((el, i) => el.classList.toggle('cur', state.lines[i] === line));
+}
+let rafOn = false;
+function loop() { drawCap(); if (!vid.paused && !vid.ended) requestAnimationFrame(loop); else rafOn = false; }
+vid.addEventListener('play', () => { if (!rafOn) { rafOn = true; requestAnimationFrame(loop); } });
+vid.addEventListener('timeupdate', drawCap);
+vid.addEventListener('seeked', drawCap);
+['preset', 'size', 'pos', 'upper'].forEach(id => $('#' + id).addEventListener('input', () => { capKey = ''; fitCap(); drawCap(); }));
+
+/* ---------- editor de linhas ---------- */
+function renderLines() {
+  const box = $('#lines');
+  if (!state.lines.length) {
+    box.innerHTML = '<div class="empty">Nenhuma legenda ainda.<br>Envie o vídeo e gere a legenda automática.</div>';
+    return;
+  }
+  box.innerHTML = state.lines.map((l, i) => `
+    <div class="line" data-i="${i}">
+      <input type="number" step="0.1" min="0" value="${l.s.toFixed(1)}" data-f="s" aria-label="Início (segundos)">
+      <input type="number" step="0.1" min="0" value="${l.e.toFixed(1)}" data-f="e" aria-label="Fim (segundos)">
+      <input type="text" value="${esc(l.text)}" data-f="text" aria-label="Texto da legenda">
+      <button class="del" data-del="${i}" aria-label="Apagar linha">✕</button>
+    </div>`).join('');
+  box.querySelectorAll('.line').forEach(el => {
+    const i = +el.dataset.i;
+    el.addEventListener('click', e => { if (e.target.tagName !== 'INPUT') { vid.currentTime = state.lines[i].s; } });
+    el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+      const l = state.lines[i];
+      if (inp.dataset.f === 'text') { l.text = inp.value; l.words = null; }
+      else { l[inp.dataset.f] = Math.max(0, +inp.value || 0); l.words = null; }
+      capKey = ''; drawCap();
+    }));
+  });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    state.lines.splice(+b.dataset.del, 1);
+    renderLines(); capKey = ''; drawCap();
+  });
+}
+function setLines(lines) {
+  state.lines = lines
+    .filter(l => l && l.text && l.text.trim())
+    .map(l => ({ s: Math.max(0, l.s || 0), e: Math.max((l.s || 0) + 0.2, l.e || (l.s || 0) + 2), text: l.text.trim(), words: l.words || null }))
+    .sort((a, b) => a.s - b.s);
+  renderLines(); capKey = ''; drawCap();
+}
+$('#addBtn').onclick = () => {
+  const t = vid.currentTime || 0;
+  state.lines.push({ s: t, e: t + 2, text: 'Nova legenda', words: null });
+  setLines(state.lines);
+};
+
+/* ---------- importar SRT/VTT ---------- */
+$('#srtBtn').onclick = () => $('#srtFile').click();
+$('#srtFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const txt = await f.text();
+  const tc = s => { const m = s.match(/(?:(\d+):)?(\d+):(\d+)[,.](\d+)/); return m ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000 : 0; };
+  const lines = [];
+  txt.replace(/\r/g, '').split(/\n\n+/).forEach(bloco => {
+    const m = bloco.match(/(\d+:\d+:\d+[,.]\d+|\d+:\d+[,.]\d+)\s*-->\s*(\d+:\d+:\d+[,.]\d+|\d+:\d+[,.]\d+)\n([\s\S]+)/);
+    if (m) lines.push({ s: tc(m[1]), e: tc(m[2]), text: m[3].replace(/<[^>]+>/g, '').replace(/\n/g, ' ') });
+  });
+  if (!lines.length) return toast('Não achei legendas nesse arquivo.', true);
+  setLines(lines);
+  toast(lines.length + ' linhas importadas.');
+};
+
+/* ---------- legenda automática (Whisper no navegador) ---------- */
+let transcriber = null;
+async function decodeAudio16k(file) {
+  const buf = await file.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC();
+  const decoded = await ac.decodeAudioData(buf);
+  const len = Math.ceil(decoded.duration * 16000);
+  const off = new OfflineAudioContext(1, len, 16000);
+  const src = off.createBufferSource();
+  src.buffer = decoded;
+  src.connect(off.destination);
+  src.start();
+  const rendered = await off.startRendering();
+  ac.close().catch(() => {});
+  return rendered.getChannelData(0);
+}
+$('#autoBtn').onclick = async () => {
+  if (state.busy) return;
+  if (!state.file) return toast('Envie o vídeo primeiro.', true);
+  state.busy = true;
+  $('#autoBtn').disabled = true;
+  showStatus(0.02, 'Preparando a IA de legenda…');
+  try {
+    if (!transcriber) {
+      showStatus(0.05, 'Baixando o modelo de legenda (só na primeira vez, ~40 MB)…');
+      const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');
+      env.allowLocalModels = false;
+      transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
+        dtype: 'q8',
+        progress_callback: p => {
+          if (p.status === 'progress' && p.total) showStatus(0.05 + 0.35 * (p.loaded / p.total), 'Baixando o modelo de legenda… ' + Math.round(100 * p.loaded / p.total) + '%');
+        }
+      });
+    }
+    showStatus(0.45, 'Ouvindo o áudio do vídeo…');
+    const audio = await decodeAudio16k(state.file);
+    showStatus(0.55, 'Transcrevendo… isso pode levar um tempo em vídeo longo.');
+    const out = await transcriber(audio, {
+      language: 'portuguese', task: 'transcribe',
+      return_timestamps: true, chunk_length_s: 30, stride_length_s: 5
+    });
+    const chunks = (out.chunks && out.chunks.length) ? out.chunks : [{ timestamp: [0, state.dur || 2], text: out.text || '' }];
+    const lines = [];
+    chunks.forEach(c => {
+      const s = c.timestamp[0] || 0;
+      let e = c.timestamp[1];
+      if (e == null || e <= s) e = s + Math.max(1.2, c.text.trim().split(/\s+/).length * 0.42);
+      /* quebra falas longas em linhas curtas de leitura */
+      const words = c.text.trim().split(/\s+/).filter(Boolean);
+      const per = 6;
+      for (let i = 0; i < words.length; i += per) {
+        const part = words.slice(i, i + per);
+        const ps = s + (e - s) * i / words.length;
+        const pe = s + (e - s) * Math.min(words.length, i + per) / words.length;
+        lines.push({
+          s: ps, e: pe, text: part.join(' '),
+          words: part.map((t, j) => ({ t, s: ps + (pe - ps) * j / part.length, e: ps + (pe - ps) * (j + 1) / part.length }))
+        });
+      }
+    });
+    if (!lines.length) throw new Error('A IA não ouviu fala nesse vídeo.');
+    setLines(lines);
+    showStatus(1, 'Legenda pronta: ' + lines.length + ' linhas. Confira e baixe o MP4.');
+    toast('Legenda automática pronta.');
+  } catch (err) {
+    console.error(err);
+    showStatus(0, 'Falha na legenda automática: ' + (err.message || err));
+    toast('Não consegui gerar a legenda automática. Tente importar um SRT.', true);
+  } finally {
+    state.busy = false;
+    $('#autoBtn').disabled = false;
+    setTimeout(() => { if (!state.busy) $('#status').classList.remove('on'); }, 5000);
+  }
+};
+
+/* ---------- status ---------- */
+let statusT0 = 0;
+function showStatus(frac, msg) {
+  $('#status').classList.add('on');
+  $('#fill').style.width = Math.round(Math.min(1, frac) * 100) + '%';
+  $('#statusMsg').textContent = msg;
+}
+
+/* ---------- ASS: legenda queimada palavra a palavra ---------- */
+function assColor(hex) {
+  const m = hex.match(/#(..)(..)(..)/);
+  return '&H00' + m[3] + m[2] + m[1];
+}
+function assTime(s) {
+  s = Math.max(0, s);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = Math.floor(s % 60), cs = Math.round((s % 1) * 100);
+  return h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + '.' + String(cs).padStart(2, '0');
+}
+const assEsc = s => String(s).replace(/\\/g, '\\\\').replace(/[{}]/g, '').replace(/\n/g, ' ');
+function buildAss(outW, outH) {
+  const p = PRESETS[$('#preset').value];
+  const fs = Math.round(outW * (+$('#size').value) / 100);
+  const pos = +$('#pos').value;
+  const marginV = Math.max(10, Math.round(outH * (100 - pos) / 100 - fs / 2));
+  const box = p.box;
+  const style = [
+    'Style: Clipa,DejaVu Sans,' + fs,
+    assColor(p.hl),          /* Primary: palavra já falada (destaque) */
+    '&H00FFFFFF',            /* Secondary: palavra ainda não falada */
+    '&H00000000',            /* Outline */
+    box ? '&HC8000000' : '&H64000000',
+    '-1,0,0,0,100,100,0,0',
+    box ? '3' : '1',         /* BorderStyle: 3 = caixa, 1 = contorno */
+    box ? Math.max(6, Math.round(fs * 0.22)) : Math.max(3, Math.round(fs * 0.09)),
+    box ? '0' : '2',
+    '2',                     /* Alignment: baixo, centro */
+    Math.round(outW * 0.06), Math.round(outW * 0.06), marginV, '1'
+  ].join(',');
+  const events = state.lines.map(l => {
+    const ws = wordsOf(l);
+    const karaoke = ws.map(w => {
+      const cs = Math.max(1, Math.round((w.e - w.s) * 100));
+      const t = $('#upper').checked ? w.t.toUpperCase() : w.t;
+      return '{\\k' + cs + '}' + assEsc(t);
+    }).join(' ');
+    return `Dialogue: 0,${assTime(l.s)},${assTime(l.e)},Clipa,,0,0,0,,${karaoke}`;
+  }).join('\n');
+  return `[Script Info]
+Title: Clipa
+ScriptType: v4.00+
+PlayResX: ${outW}
+PlayResY: ${outH}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+${style}
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+${events}
+`;
+}
+
+/* ---------- exportar MP4 com FFmpeg ---------- */
+let ff = null, ffFetch = null, ffProg = null, ffLog = [];
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src; el.onload = resolve;
+    el.onerror = () => reject(new Error('Não foi possível baixar o FFmpeg. Confira a internet.'));
+    document.head.appendChild(el);
+  });
+}
+async function loadFFmpeg() {
+  if (ff) return ff;
+  if (!window.FFmpeg) await loadScript('https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js');
+  const { createFFmpeg, fetchFile } = window.FFmpeg;
+  ff = createFFmpeg({
+    log: true,
+    logger: ({ message }) => { ffLog.push(message); if (ffLog.length > 60) ffLog.shift(); },
+    /* Single-thread sempre: funciona em qualquer navegador, sem
+       depender de cabeçalhos especiais do servidor. */
+    corePath: 'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js',
+    mainName: 'main', /* core single-thread exporta 'main', não 'proxy_main' */
+    progress: p => { if (ffProg) ffProg(Math.min(1, Math.max(0, p.ratio || 0))); }
+  });
+  await ff.load();
+  ffFetch = fetchFile;
+  return ff;
+}
+$('#cancelBtn').onclick = () => {
+  state.cancel = true;
+  try { if (ff) ff.exit(); } catch (_) {}
+  ff = null;
+  showStatus(0, 'Exportação cancelada.');
+};
+$('#exportBtn').onclick = async () => {
+  if (state.busy) return;
+  if (!state.file) return toast('Envie o vídeo primeiro.', true);
+  if (!state.lines.length) return toast('Gere ou adicione a legenda antes de baixar.', true);
+  state.busy = true;
+  state.cancel = false;
+  $('#exportBtn').disabled = true;
+  statusT0 = Date.now();
+  let wake = null;
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (_) {}
+  try {
+    showStatus(0.03, 'Carregando o FFmpeg (só na primeira vez, ~30 MB)…');
+    const ffmpeg = await loadFFmpeg();
+    if (state.cancel) return;
+
+    const inExt = (state.file.name.match(/\.(mp4|mov|webm|mkv)$/i) || [, 'mp4'])[1].toLowerCase();
+    const inName = 'original.' + inExt;
+    /* Saída no tamanho do vídeo original, teto 1080 de largura. */
+    let outW = state.vw || 1080, outH = state.vh || 1920;
+    const sc = Math.min(1, 1080 / outW, 1920 / outH);
+    outW = Math.max(2, Math.round(outW * sc / 2) * 2);
+    outH = Math.max(2, Math.round(outH * sc / 2) * 2);
+
+    showStatus(0.08, 'Preparando vídeo, legenda e fonte…');
+    ffmpeg.FS('writeFile', inName, await ffFetch(state.file));
+    ffmpeg.FS('writeFile', 'legenda.ass', new TextEncoder().encode(buildAss(outW, outH)));
+    const fontBuf = await (await fetch('fonts/DejaVuSans-Bold.ttf')).arrayBuffer();
+    ffmpeg.FS('writeFile', 'DejaVuSans-Bold.ttf', new Uint8Array(fontBuf));
+
+    ffLog = [];
+    ffProg = r => {
+      const elapsed = (Date.now() - statusT0) / 1000;
+      const eta = r > 0.03 ? elapsed / r - elapsed : 0;
+      showStatus(0.1 + r * 0.88,
+        `Gerando o MP4 com a legenda por cima · ${Math.round(r * 100)}% · ${fmt(elapsed)}${eta ? ' · faltam ~' + fmt(eta) : ''}`);
+    };
+    await ffmpeg.run(
+      '-i', inName,
+      '-vf', `scale=${outW}:${outH},subtitles=legenda.ass:fontsdir=.`,
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
+      '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', '-b:a', '160k',
+      '-movflags', '+faststart',
+      'clipa-legendado.mp4'
+    );
+    ffProg = null;
+    if (state.cancel) return;
+    const data = ffmpeg.FS('readFile', 'clipa-legendado.mp4');
+    [inName, 'legenda.ass', 'DejaVuSans-Bold.ttf', 'clipa-legendado.mp4']
+      .forEach(f => { try { ffmpeg.FS('unlink', f); } catch (_) {} });
+    if (!data || data.length < 10000) throw new Error('O MP4 saiu vazio. ' + ffLog.slice(-3).join(' '));
+    const blob = new Blob([data.buffer], { type: 'video/mp4' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'clipa-legendado.mp4';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    showStatus(1, `Pronto! MP4 ${outW}×${outH} baixado em ${fmt((Date.now() - statusT0) / 1000)}.`);
+    toast('MP4 com legenda baixado.');
+  } catch (err) {
+    console.error(err);
+    if (!state.cancel) {
+      showStatus(0, 'Falha ao gerar o MP4: ' + (err.message || err) + ' — toque em baixar para tentar de novo.');
+      toast('Falha ao gerar o MP4. Tente de novo.', true);
+    }
+    ff = null; /* próxima tentativa recarrega o FFmpeg limpo */
+  } finally {
+    state.busy = false;
+    $('#exportBtn').disabled = false;
+    try { if (wake) await wake.release(); } catch (_) {}
+  }
+};
+
+addEventListener('beforeunload', e => { if (state.busy) { e.preventDefault(); e.returnValue = ''; } });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));
+}
+fitCap();
+</script>
+</body>
+</html>
