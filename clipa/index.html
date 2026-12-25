@@ -4,1192 +4,540 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
-<meta name="description" content="Legendas virais automáticas, 100% no seu navegador. Estilos estilo CapCut, animações por palavra e exportação em vídeo.">
-<title>Clipa – Legendas virais em segundos</title>
+<meta name="description" content="Clipa — envie o vídeo, gere a legenda e baixe em MP4 com a legenda por cima do vídeo original.">
+<title>Clipa — legenda no vídeo, MP4 de verdade</title>
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&family=Poppins:wght@600;700;800;900&family=Oswald:wght@600;700&family=Barlow+Condensed:wght@700&family=Bebas+Neue&family=Anton&family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0b0d12;--s1:#12151d;--s2:#181c27;--s3:#202534;
-  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
-  --tx:#eef1f7;--tx2:#9aa6bd;--tx3:#5f6b82;
-  --ac:#5b8cff;--ac2:#3d6bf0;--ok:#35d07f;--err:#ff5d5d;
-  --r:12px;--font:'Inter',system-ui,-apple-system,sans-serif;
-}
+:root{--bg:#0b0d12;--s1:#141824;--s2:#1c2233;--line:rgba(255,255,255,.09);--tx:#f4f6fb;--tx2:#a8b0c2;--ac:#ffd60a;--green:#1ed760;--red:#ff5470;--font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100dvh;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-
-.top{position:sticky;top:0;z-index:50;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,env(safe-area-inset-left));background:rgba(11,13,18,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.02em}
-.mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--ac);color:#fff;font-weight:900}
-.pill{font-size:11.5px;font-weight:600;color:var(--tx2);border:1px solid var(--line2);padding:3px 10px;border-radius:99px}
-
-/* ---------- home ---------- */
-.home{max-width:640px;margin:0 auto;padding:44px 18px 60px;display:flex;flex-direction:column;gap:16px}
-.hero{text-align:center;margin-bottom:10px}
-.hero h1{font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:-.035em;line-height:1.1;margin-bottom:12px}
-.hero p{color:var(--tx2);font-size:15px;max-width:460px;margin:0 auto}
-.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 20px;border:1.5px dashed var(--line2);border-radius:18px;background:var(--s1);color:var(--tx2);cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
-.drop:hover,.drop.drag{border-color:var(--ac);background:#10172a;color:var(--ac)}
-.drop strong{color:var(--tx);font-size:16px}
-.drop small{color:var(--tx3)}
-.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.opts .chk{grid-column:1/-1}
-.fld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--tx2)}
-select,.fld select{width:100%;background:var(--s2);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;font-size:14px;color:var(--tx)}
-.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--tx2);cursor:pointer}
-.chk input{width:17px;height:17px;accent-color:var(--ac)}
-.loader{display:flex;flex-direction:column;gap:10px;font-weight:600}
-.loader small{font-weight:400;color:var(--tx3)}
-.bar{height:5px;border-radius:9px;background:var(--s3);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:9px;transition:width .25s}
-.bar.ind i{width:35%;animation:ind 1.2s ease-in-out infinite}
-@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
-
-/* ---------- editor ---------- */
-.editor{max-width:1320px;margin:0 auto;padding:14px 14px 96px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
-.prev{position:sticky;top:66px;display:flex;flex-direction:column;gap:12px}
-.holder{display:flex;justify-content:center;background:#05060a;border:1px solid var(--line);border-radius:16px;padding:12px}
-.stage{position:relative;background:#000;border-radius:10px;overflow:hidden;touch-action:manipulation;cursor:pointer}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-.stage.audio video{opacity:0}
-.stage.audio{background:linear-gradient(160deg,#1b2540,#0b0d12)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.safe{display:none;position:absolute;inset:0;pointer-events:none;background:
-  linear-gradient(to right,rgba(255,80,80,.4),transparent 12%,transparent 88%,rgba(255,80,80,.4)),
-  linear-gradient(to bottom,rgba(255,80,80,.35),transparent 10%,transparent 78%,rgba(255,80,80,.45))}
-.safe.on{display:block}
-.player{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
-.player input[type=range]{flex:1;min-width:0}
-.player select{width:auto;padding:6px 6px;font-size:12px}
-.time{font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
-.ib{width:36px;height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);display:grid;place-items:center;font-size:14px;flex:none}
-.ib.on{border-color:var(--ac);background:rgba(91,140,255,.15)}
-input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radius:9px;background:var(--s3);outline-offset:6px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ac);border:2px solid #fff}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ac);border:2px solid #fff}
-
-.panel{background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
-.tabs{display:flex;gap:4px;padding:8px;background:rgba(0,0,0,.18);border-bottom:1px solid var(--line)}
-.tabs button{flex:1;padding:9px;border-radius:9px;font-size:13px;font-weight:600;color:var(--tx3)}
-.tabs button.on{background:var(--s3);color:var(--tx)}
-.tab{padding:14px;display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 190px);overflow:auto;scrollbar-width:thin}
-.lbl{font-size:12px;font-weight:700;color:var(--tx3);margin-top:4px}
-.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.pc{height:58px;border-radius:10px;background:var(--s2);border:1.5px solid transparent;display:grid;place-items:center;overflow:hidden;padding:4px}
-.pc:hover{background:var(--s3)}
-.pc.on{border-color:var(--ac);box-shadow:0 0 0 3px rgba(91,140,255,.18)}
-.pc span{font-size:13px;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;padding:2px 5px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{padding:8px 13px;border-radius:99px;border:1px solid var(--line2);background:var(--s2);font-size:12.5px;font-weight:600;color:var(--tx2)}
-.chips button.on{border-color:var(--ac);color:var(--ac);background:rgba(91,140,255,.12)}
-.row{display:grid;grid-template-columns:118px 1fr 48px;align-items:center;gap:10px;font-size:12.5px;color:var(--tx2);font-weight:500}
-.row .v{text-align:right;color:var(--tx);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.colors label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--tx2)}
-.colors input{width:100%;height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--s2);padding:2px}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-
-.lineTools{display:flex;gap:8px;flex-wrap:wrap}
-.list{display:flex;flex-direction:column;gap:8px}
-.ln{display:grid;grid-template-columns:76px 1fr auto;gap:8px;align-items:start;padding:8px;border-radius:12px;background:var(--s2);border:1px solid transparent}
-.ln.act{border-color:rgba(91,140,255,.5);background:rgba(91,140,255,.08)}
-.ln .tm{display:flex;flex-direction:column;gap:4px}
-.ln .tm input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11.5px;font-variant-numeric:tabular-nums}
-.ln textarea{width:100%;min-height:52px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px;line-height:1.35}
-.ln textarea:focus,.ln .tm input:focus{border-color:var(--ac);outline:none}
-.la{display:flex;flex-direction:column;gap:4px}
-.la button{width:30px;height:30px;border-radius:8px;background:var(--s3);font-size:12px}
-.la button:hover{background:var(--ac)}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:11px;font-weight:700;font-size:13.5px;background:var(--s2);border:1px solid var(--line2);color:var(--tx);white-space:nowrap;transition:filter .12s,transform .08s}
-.btn:hover{filter:brightness(1.15)}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn.sm{padding:8px 12px;font-size:12.5px}
-.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;color:#fff;flex:1 1 220px}
-.btn.danger{color:var(--err);border-color:rgba(255,93,93,.35)}
-.actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.expbar{flex:1 1 100%;display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--tx2)}
-.expbar .bar{flex:1}
-
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#1d2335;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.toast.err{border-color:var(--err)}
-
-@media(max-width:900px){
-  .editor{grid-template-columns:1fr;gap:10px;padding:0 0 96px}
-  .prev{top:52px;z-index:40;background:var(--bg);padding:8px 10px 6px;border-bottom:1px solid var(--line);gap:8px}
-  .holder{padding:6px;border-radius:12px}
-  .panel{margin:0 10px}
-  .tab{max-height:none;overflow:visible}
-  .actions{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(11,13,18,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto}
-  .btn.pri{flex:1 0 auto;min-width:170px}
-  .actions .btn{padding:11px 13px}
-  .expbar{position:absolute;left:12px;right:12px;top:-30px;flex:none;background:var(--s1);padding:6px 10px;border-radius:10px}
-}
-@media(max-width:480px){
-  .opts{grid-template-columns:1fr}
-  .presets{grid-template-columns:repeat(2,1fr)}
-  .row{grid-template-columns:100px 1fr 44px}
-  .ln{grid-template-columns:70px 1fr auto}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#seek{cursor:pointer;touch-action:pan-x;min-width:80px}#seek:focus-visible{outline:2px solid var(--ac);outline-offset:3px}</style>
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100dvh;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;color:var(--tx)}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px calc(36px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--ac);display:grid;place-items:center;color:#111;font-weight:900;font-size:22px}
+header h1{font-size:24px;font-weight:900;letter-spacing:-.03em}
+header p{color:var(--tx2);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);margin-bottom:12px}
+.drop{border:2px dashed rgba(255,255,255,.2);border-radius:16px;padding:34px 18px;text-align:center;color:var(--tx2);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--ac);background:rgba(255,214,10,.05)}
+.drop b{color:var(--tx);display:block;font-size:17px;margin-bottom:5px}
+.stage{position:relative;background:#000;border-radius:16px;overflow:hidden;display:none}
+.stage.on{display:block}
+.stage video{width:100%;max-height:68dvh;display:block;background:#000}
+.cap{position:absolute;left:6%;right:6%;transform:translateY(-50%);text-align:center;font-weight:900;line-height:1.18;pointer-events:none;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.85),2px 0 0 #000,-2px 0 0 #000}
+.cap span{transition:color .08s}
+.cap .on{color:var(--hl,#ffd60a)}
+.cap.box span{background:rgba(0,0,0,.78);padding:.06em .22em;border-radius:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--s2);color:var(--tx);font-weight:700;font-size:14px;padding:12px 17px;border-radius:13px;transition:transform .12s,opacity .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.pri{background:var(--ac);color:#111;border-color:transparent}
+.btn.green{background:var(--green);color:#06280f;border-color:transparent;font-size:16px;padding:15px 22px;width:100%}
+.btn.danger{background:transparent;color:var(--red);border-color:rgba(255,84,112,.5)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ctl label{font-size:12px;font-weight:700;color:var(--tx2);display:flex;flex-direction:column;gap:6px}
+.ctl select,.ctl input[type=range]{width:100%}
+.ctl select{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+input[type=range]{accent-color:var(--ac)}
+.check{flex-direction:row!important;align-items:center;gap:8px!important;font-size:13px!important;color:var(--tx)!important;padding-top:20px}
+.check input{width:19px;height:19px;accent-color:var(--ac)}
+.lines{display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow:auto;padding-right:2px}
+.line{display:grid;grid-template-columns:64px 64px 1fr 34px;gap:7px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.line.cur{border-color:var(--ac)}
+.line input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;min-width:0}
+.line .del{background:none;border:0;color:var(--red);font-size:17px}
+.empty{color:var(--tx2);font-size:13.5px;text-align:center;padding:22px 10px}
+.status{display:none;margin-top:13px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:13.5px}
+.status.on{display:block}
+.bar{height:10px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-bottom:9px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--green));border-radius:99px;transition:width .25s}
+.mut{color:var(--tx2);font-size:12.5px;margin-top:10px;line-height:1.55}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#222a3d;color:var(--tx);border:1px solid var(--line);padding:13px 19px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:min(92vw,560px);text-align:center;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{border-color:rgba(255,84,112,.6)}
+.stack{display:flex;flex-direction:column;gap:18px}
+</style>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <div class="logo">C</div>
+    <div>
+      <h1>Clipa</h1>
+      <p>Envie o vídeo, gere a legenda e baixe em <b>MP4</b> com a legenda por cima do vídeo original.</p>
+    </div>
+  </header>
 
-<header class="top">
-  <div class="brand"><span class="mark">C</span>Clipa</div>
-  <span class="pill">100% local · grátis</span>
-</header>
-
-<!-- ============ HOME ============ -->
-<main id="home" class="home">
-  <section class="hero">
-    <h1>Legendas que prendem<br>o público no primeiro segundo</h1>
-    <p>Envie o vídeo, a IA transcreve palavra por palavra e você escolhe o estilo. Nada sai do seu aparelho.</p>
-  </section>
-
-  <label class="drop" id="drop" tabindex="0">
-    <input type="file" id="file" accept="video/*,audio/*" hidden>
-    <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-    <strong>Toque ou arraste o vídeo aqui</strong>
-    <small>MP4, MOV, WebM, MP3, WAV</small>
-  </label>
-
-  <div class="card opts">
-    <label class="fld">Idioma falado
-      <select id="lang">
-        <option value="portuguese" selected>Português</option>
-        <option value="english">Inglês</option>
-        <option value="spanish">Espanhol</option>
-        <option value="french">Francês</option>
-        <option value="german">Alemão</option>
-        <option value="italian">Italiano</option>
-        <option value="japanese">Japonês</option>
-        <option value="korean">Coreano</option>
-        <option value="">Detectar automaticamente</option>
-      </select>
-    </label>
-    <label class="fld">Qualidade da IA
-      <select id="model">
-        <option value="Xenova/whisper-tiny">Rápida (tiny, ~40 MB)</option>
-        <option value="Xenova/whisper-base" selected>Equilibrada (base, ~80 MB)</option>
-        <option value="Xenova/whisper-small">Precisa (small, ~250 MB)</option>
-      </select>
-    </label>
-    <label class="chk"><input type="checkbox" id="gpu"> Acelerar com GPU (WebGPU)</label>
-    <label class="chk"><input type="checkbox" id="translate"> Traduzir para inglês</label>
-    <label class="chk"><input type="checkbox" id="noai"> Pular a IA e legendar manualmente</label>
-  </div>
-
-  <div id="loader" class="card loader" hidden>
-    <div id="loadMsg">Preparando…</div>
-    <div class="bar"><i id="loadBar"></i></div>
-    <small>Mantenha esta aba aberta. A primeira vez baixa o modelo; depois fica em cache.</small>
-  </div>
-</main>
-
-<!-- ============ EDITOR ============ -->
-<main id="editor" class="editor" hidden>
-  <section class="prev">
-    <div class="holder" id="holder">
+  <div class="grid">
+    <section class="card">
+      <h2>1 · Seu vídeo</h2>
+      <div class="drop" id="drop" role="button" tabindex="0">
+        <b>Toque para enviar o vídeo</b>
+        MP4, MOV ou WebM · fica só no seu aparelho
+      </div>
+      <input type="file" id="file" accept="video/*,.mp4,.mov,.webm,.mkv" hidden>
       <div class="stage" id="stage">
-        <video id="vid" playsinline preload="auto"></video>
-        <canvas id="cv"></canvas>
-        <div class="safe" id="safe"></div>
+        <video id="vid" controls playsinline preload="metadata"></video>
+        <div class="cap" id="cap"></div>
       </div>
-    </div>
-    <div class="player">
-      <button class="ib" id="play" aria-label="Reproduzir">▶</button>
-      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição">
-      <span id="time" class="time">0:00</span>
-      <select id="speed" aria-label="Velocidade"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-      <button class="ib" id="eye" title="Mostrar ou ocultar legenda" aria-label="Legenda">👁</button>
-      <button class="ib" id="safeBtn" title="Área segura" aria-label="Área segura">📱</button>
-    </div>
-  </section>
+      <p class="mut" id="fileInfo"></p>
 
-  <aside class="panel">
-    <nav class="tabs" id="tabs">
-      <button data-t="styles" class="on">Estilos</button>
-      <button data-t="adjust">Ajustes</button>
-      <button data-t="lines">Legendas</button>
-    </nav>
-
-    <div class="tab" id="t-styles">
-      <div class="presets" id="presets"></div>
-      <div class="lbl">Animação da palavra</div>
-      <div class="chips" id="anims">
-        <button data-anim="pop">Pop</button><button data-anim="bounce">Bounce</button><button data-anim="scale">Scale</button>
-        <button data-anim="slide">Slide</button><button data-anim="fade">Fade</button><button data-anim="type">Digitar</button><button data-anim="none">Nenhuma</button>
+      <h2 style="margin-top:20px">Estilo da legenda</h2>
+      <div class="ctl">
+        <label>Estilo
+          <select id="preset">
+            <option value="amarelo">Amarelo viral</option>
+            <option value="verde">Verde</option>
+            <option value="rosa">Rosa</option>
+            <option value="caixa">Branco com caixa preta</option>
+          </select>
+        </label>
+        <label>Tamanho <input type="range" id="size" min="4.5" max="11" step="0.25" value="7.5"></label>
+        <label>Posição (altura) <input type="range" id="pos" min="45" max="92" step="1" value="78"></label>
+        <label class="check"><input type="checkbox" id="upper" checked> MAIÚSCULAS</label>
       </div>
-      <div class="row"><span>Tamanho</span><input type="range" data-k="size" min="3" max="12" step=".1"><b class="v" data-u="%"></b></div>
-      <div class="row"><span>Posição</span><input type="range" data-k="pos" min="10" max="92"><b class="v" data-u="%"></b></div>
-      <div class="row"><span>Palavras por linha</span><input type="range" data-k="maxWords" id="maxWords" min="1" max="7"><b class="v"></b></div>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <h2>2 · Legenda</h2>
+        <div class="row">
+          <button class="btn pri" id="autoBtn">Gerar legenda automática</button>
+          <button class="btn" id="srtBtn">Importar SRT</button>
+          <input type="file" id="srtFile" accept=".srt,.vtt,text/plain" hidden>
+          <button class="btn" id="addBtn">+ Adicionar linha</button>
+        </div>
+        <p class="mut">A automática usa IA no próprio navegador (primeira vez baixa o modelo, ~40 MB). Você pode corrigir qualquer linha abaixo: toque numa linha para ver no vídeo.</p>
+        <div class="lines" id="lines" style="margin-top:13px">
+          <div class="empty">Nenhuma legenda ainda.<br>Envie o vídeo e gere a legenda automática.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3 · Baixar</h2>
+        <button class="btn green" id="exportBtn">Baixar vídeo em MP4 com legenda</button>
+        <div class="status" id="status">
+          <div class="bar"><i id="fill"></i></div>
+          <div id="statusMsg">Preparando…</div>
+          <div class="row" style="margin-top:11px">
+            <button class="btn danger" id="cancelBtn">Cancelar</button>
+          </div>
+        </div>
+        <p class="mut">A legenda é queimada por cima do vídeo original pelo FFmpeg (o mesmo motor do Moldurar Vídeos) e o resultado é <b>MP4 de verdade</b> — nunca WebM. A primeira vez baixa o FFmpeg (~30 MB); depois fica em cache. Mantenha esta aba aberta até terminar.</p>
+      </section>
     </div>
-
-    <div class="tab" id="t-adjust" hidden>
-      <div class="grid2">
-        <label class="fld">Fonte principal<select data-k="font"><option value="inter">Inter</option><option value="montserrat">Montserrat</option><option value="poppins">Poppins</option><option value="oswald">Oswald</option><option value="barlow">Barlow Condensed</option><option value="bebas">Bebas Neue</option><option value="anton">Anton</option><option value="archivo">Archivo Black</option></select></label>
-        <label class="fld">Fonte do destaque<select data-k="hlFont"><option value="inter">Inter</option><option value="montserrat">Montserrat</option><option value="poppins">Poppins</option><option value="oswald">Oswald</option><option value="barlow">Barlow Condensed</option><option value="bebas">Bebas Neue</option><option value="anton">Anton</option><option value="archivo">Archivo Black</option></select></label>
-        <label class="fld">Peso<select data-k="weight"><option value="500">Médio</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extrabold</option><option value="900">Black</option></select></label>
-        <label class="fld">Fundo<select data-k="bgMode"><option value="none">Sem fundo</option><option value="word">Na palavra ativa</option><option value="box">Caixa na legenda</option></select></label>
-      </div>
-      <div class="colors">
-        <label>Texto<input type="color" data-k="color"></label>
-        <label>Destaque<input type="color" data-k="hl"></label>
-        <label>Contorno<input type="color" data-k="stroke"></label>
-        <label>Fundo<input type="color" data-k="bg"></label>
-      </div>
-      <div class="row"><span>Contorno</span><input type="range" data-k="strokeW" min="0" max="14"><b class="v"></b></div>
-      <div class="row"><span>Sombra</span><input type="range" data-k="shadow" min="0" max="100"><b class="v" data-u="%"></b></div>
-      <div class="row"><span>Opacidade do fundo</span><input type="range" data-k="bgOp" min="0" max="100"><b class="v" data-u="%"></b></div>
-      <div class="row"><span>Arredondamento</span><input type="range" data-k="radius" min="0" max="40"><b class="v"></b></div>
-      <div class="checks">
-        <label class="chk"><input type="checkbox" data-k="up"> MAIÚSCULAS</label>
-        <label class="chk"><input type="checkbox" data-k="italic"> Itálico</label>
-        <label class="chk"><input type="checkbox" data-k="glow"> Brilho neon</label>
-        <label class="chk"><input type="checkbox" data-k="hlOn"> Realçar palavra</label>
-      </div>
-    </div>
-
-    <div class="tab" id="t-lines" hidden>
-      <div class="lineTools">
-        <button class="btn sm" id="addLine">+ Nova linha</button>
-        <button class="btn sm" id="impBtn">Importar .srt / .vtt</button>
-        <input type="file" id="impFile" accept=".srt,.vtt,text/plain" hidden>
-      </div>
-      <div id="list" class="list"></div>
-    </div>
-  </aside>
-
-  <div class="actions">
-    <div class="expbar" id="expbar" hidden><div class="bar"><i id="expFill"></i></div><span id="expMsg">Gravando…</span></div>
-    <button class="btn pri" id="exportBtn">Baixar vídeo com legenda</button>
-    <button class="btn danger" id="cancelBtn" hidden>Cancelar</button>
-    <button class="btn" id="srtBtn">.SRT</button>
-    <button class="btn" id="vttBtn">.VTT</button>
-    <button class="btn" id="newBtn">Novo</button>
   </div>
-</main>
+</div>
+<div id="toast" role="status"></div>
 
-<div id="toast" class="toast" role="status"></div>
 <script>
 'use strict';
-/* ================= Utilidades ================= */
-const $ = id => document.getElementById(id);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-const ease = x => 1 - Math.pow(1 - x, 3);
-const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const rgba = (hex, a) => {
-  let h = String(hex || '#000').replace('#', '');
-  if (h.length === 3) h = h.split('').map(c => c + c).join('');
-  return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
-};
-const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
-const tc = (s, sep) => {
-  s = Math.max(0, s);
-  const p = (n, l = 2) => String(Math.floor(n)).padStart(l, '0');
-  return `${p(s / 3600)}:${p((s % 3600) / 60)}:${p(s % 60)}${sep}${p((s % 1) * 1000, 3)}`;
-};
-const parseTC = str => {
-  const p = String(str || '').trim().replace(',', '.').split(':').map(Number);
-  if (!p.length || p.some(isNaN)) return NaN;
-  return p.reduce((a, v) => a * 60 + v, 0);
+const $ = s => document.querySelector(s);
+const state = { file: null, url: '', lines: [], dur: 0, vw: 0, vh: 0, busy: false, cancel: false };
+const PRESETS = {
+  amarelo: { hl: '#ffd60a', box: false },
+  verde:   { hl: '#1ed760', box: false },
+  rosa:    { hl: '#ff4d8d', box: false },
+  caixa:   { hl: '#ffd60a', box: true }
 };
 let toastT;
 function toast(msg, err) {
-  const t = $('toast');
-  t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3800);
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'on' + (err ? ' err' : '');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.className = '', 4600);
 }
-function download(name, data, type) {
-  const blob = data instanceof Blob ? data : new Blob([data], { type: type || 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* ================= Estilos ================= */
-const FONTS = { inter: 'Inter', montserrat: 'Montserrat', poppins: 'Poppins', oswald: 'Oswald', barlow: 'Barlow Condensed', bebas: 'Bebas Neue', anton: 'Anton', archivo: 'Archivo Black' };
-const SINGLE = { bebas: 1, anton: 1, archivo: 1 };
-const DEF = { font: 'montserrat', hlFont: 'montserrat', weight: 900, color: '#ffffff', hl: '#22e06b', stroke: '#000000', strokeW: 5, shadow: 60, bgMode: 'none', bg: '#000000', bgOp: 90, radius: 14, up: true, italic: false, glow: false, hlOn: true };
-const PRESETS = [
-  ['Hormozi', { strokeW: 0 }],
-  ['Hormozi 2', { hl: '#f9ea03', strokeW: 0 }],
-  ['Beast', { font: 'archivo', hlFont: 'archivo', color: '#f9ea03', hl: '#ffffff', strokeW: 8 }],
-  ['Viral', { font: 'anton', hlFont: 'anton', hl: '#ffe600', strokeW: 7 }],
-  ['Leon', { font: 'inter', hlFont: 'inter', hl: '#ffe600', bgMode: 'box', bg: '#ff4a1c', strokeW: 0, shadow: 20 }],
-  ['Laguna', { font: 'inter', hlFont: 'inter', hl: '#00e0ff' }],
-  ['Levi', { hl: '#ffffff', bgMode: 'word', bg: '#e11d48', strokeW: 2 }],
-  ['Lena', { font: 'inter', hlFont: 'inter', weight: 700, hl: '#ffffff', bgMode: 'word', bg: '#2997ff', strokeW: 0, up: false, shadow: 20 }],
-  ['Bar', { font: 'inter', hlFont: 'inter', weight: 700, hl: '#facc15', bgMode: 'box', bg: '#0a0a0a', strokeW: 0, shadow: 0, up: false }],
-  ['Neon', { font: 'poppins', hlFont: 'poppins', hl: '#ff2bd6', glow: true, strokeW: 0, shadow: 0 }],
-  ['Gold', { font: 'anton', hlFont: 'anton', color: '#e8c547', hl: '#fff0a0', stroke: '#4a3208', strokeW: 4 }],
-  ['Mira', { font: 'poppins', hlFont: 'poppins', weight: 600, color: '#f3eee6', hl: '#ffffff', italic: true, up: false, strokeW: 0, shadow: 40 }],
-  ['Mix Bebas', { font: 'inter', hlFont: 'bebas', weight: 800, strokeW: 3 }],
-  ['Mix Anton', { font: 'montserrat', hlFont: 'anton', hl: '#f9ea03', strokeW: 4 }],
-  ['Pop', { font: 'poppins', hlFont: 'poppins', hl: '#ff0050' }],
-  ['TikTok', { hl: '#00f2ea', strokeW: 4 }],
-  ['Podcast', { font: 'oswald', hlFont: 'oswald', weight: 700, hl: '#7cf6ff', strokeW: 4 }],
-  ['Sunset', { font: 'poppins', hlFont: 'poppins', color: '#fff3d6', hl: '#ff8a00', stroke: '#3a1200', strokeW: 6 }],
-  ['Clean', { font: 'inter', hlFont: 'inter', weight: 800, hl: '#ffffff', strokeW: 2, up: false }],
-  ['Mono', { font: 'inter', hlFont: 'inter', hl: '#ffd400', bgMode: 'box', bg: '#000000', strokeW: 0, shadow: 0, up: false }],
-  ['Lyra', { font: 'poppins', hlFont: 'bebas', weight: 600, color: '#f8fafc', hl: '#a78bfa', glow: true, strokeW: 0, up: false }],
-  ['Marca', { font: 'bebas', hlFont: 'bebas', color: '#000000', hl: '#000000', bgMode: 'box', bg: '#ffe600', strokeW: 0, shadow: 0 }],
-];
-const LAYOUT = { size: 7, pos: 74, maxWords: 3, anim: 'pop' };
-const S = { ...DEF, ...PRESETS[0][1], ...LAYOUT, show: true };
-let presetIdx = 0;
-
-const state = { file: null, lines: [], dur: 0, vw: 1080, vh: 1920, hasVideo: true, busy: false, cancel: false, actx: null, asrc: null, act: -2 };
-
-/* ================= Desenho das legendas (preview e exportação) ================= */
-function rr(c, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  c.beginPath(); c.moveTo(x + r, y);
-  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
-  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+/* ---------- vídeo ---------- */
+const vid = $('#vid'), cap = $('#cap');
+function setFile(f) {
+  if (!f) return;
+  if (!/^video\//.test(f.type) && !/\.(mp4|mov|webm|mkv)$/i.test(f.name)) return toast('Envie um arquivo de vídeo.', true);
+  state.file = f;
+  if (state.url) URL.revokeObjectURL(state.url);
+  state.url = URL.createObjectURL(f);
+  vid.src = state.url;
+  $('#drop').style.display = 'none';
+  $('#stage').classList.add('on');
+  $('#fileInfo').textContent = f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB';
 }
-function findLine(t) {
-  for (const l of state.lines) if (t >= l.s && t < l.vis) return l;
-  return null;
+$('#drop').onclick = () => $('#file').click();
+$('#drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') $('#file').click(); };
+$('#file').onchange = e => setFile(e.target.files[0]);
+['dragover', 'dragleave', 'drop'].forEach(ev => $('#drop').addEventListener(ev, e => {
+  e.preventDefault();
+  $('#drop').classList.toggle('over', ev === 'dragover');
+  if (ev === 'drop' && e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+}));
+vid.addEventListener('loadedmetadata', () => {
+  state.dur = vid.duration || 0;
+  state.vw = vid.videoWidth || 0;
+  state.vh = vid.videoHeight || 0;
+  $('#fileInfo').textContent += ` · ${state.vw}×${state.vh} · ${fmt(state.dur)}`;
+  fitCap();
+});
+window.addEventListener('resize', fitCap);
+
+/* ---------- legenda: modelo e preview ---------- */
+function wordsOf(line) {
+  if (line.words && line.words.length) return line.words;
+  const ws = line.text.split(/\s+/).filter(Boolean);
+  const span = Math.max(0.1, line.e - line.s);
+  return ws.map((t, i) => ({ t, s: line.s + span * i / ws.length, e: line.s + span * (i + 1) / ws.length }));
 }
-function drawCaps(c, W, H, t, S) {
-  const L = findLine(t); if (!L) return;
-  const fs = W * S.size / 100, gap = fs * .26, lh = fs * 1.18, maxW = W * .88;
-  const wt = f => SINGLE[f] ? 400 : S.weight;
-  const font = (f, sz) => `${S.italic ? 'italic ' : ''}${wt(f)} ${sz}px "${FONTS[f]}",sans-serif`;
-  const words = L.words.map((w, i) => ({ i, s: w.s, x: S.up ? w.t.toUpperCase() : w.t }));
+function lineAt(t) { return state.lines.find(l => t >= l.s && t < l.e) || null; }
+function fitCap() {
+  const w = $('#stage').clientWidth || 360;
+  cap.style.fontSize = Math.max(13, w * (+$('#size').value) / 100) + 'px';
+  cap.style.top = $('#pos').value + '%';
+  const p = PRESETS[$('#preset').value];
+  cap.style.setProperty('--hl', p.hl);
+  cap.classList.toggle('box', p.box);
+}
+let capKey = '';
+function drawCap() {
+  const t = vid.currentTime || 0;
+  const line = lineAt(t);
+  if (!line) { if (capKey) { cap.innerHTML = ''; capKey = ''; } return; }
+  const ws = wordsOf(line);
   let act = -1;
-  for (let i = 0; i < words.length; i++) if (t >= words[i].s) act = i;
-  c.save();
-  c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = font(S.font, fs);
-  words.forEach(w => w.w = c.measureText(w.x).width);
-  const lines = []; let cur = [], cw = 0;
-  for (const w of words) {
-    const add = w.w + (cur.length ? gap : 0);
-    if (cur.length && cw + add > maxW) { lines.push({ a: cur, w: cw }); cur = []; cw = 0; }
-    cw += w.w + (cur.length ? gap : 0); cur.push(w);
-  }
-  if (cur.length) lines.push({ a: cur, w: cw });
-  const bh = lines.length * lh;
-  const cy = clamp(H * S.pos / 100, bh / 2 + fs * .2, H - bh / 2 - fs * .2);
-  const le = ease(clamp((t - L.s) / .16, 0, 1));
-  const ls = .9 + .1 * le;
-  c.translate(W / 2, cy); c.scale(ls, ls); c.translate(-W / 2, -cy);
-  c.globalAlpha = le;
-  const rad = S.radius * fs / 48;
-  if (S.bgMode === 'box') {
-    const mw = Math.max(...lines.map(l => l.w)) + fs * .7;
-    rr(c, W / 2 - mw / 2, cy - bh / 2 - fs * .12, mw, bh + fs * .24, rad);
-    c.fillStyle = rgba(S.bg, S.bgOp / 100); c.fill();
-  }
-  const lw = S.strokeW * fs / 40;
-  const sh = on => {
-    c.shadowColor = on ? `rgba(0,0,0,${S.shadow / 100})` : 'transparent';
-    c.shadowBlur = on ? fs * .12 : 0; c.shadowOffsetY = on ? fs * .05 : 0;
-  };
-  let y = cy - bh / 2 + lh / 2;
-  for (const ln of lines) {
-    let x = (W - ln.w) / 2;
-    for (const w of ln.a) {
-      const i = w.i, on = S.hlOn && i === act, p = clamp((t - w.s) / .26, 0, 1);
-      let sc = 1, dy = 0, al = 1, skip = false;
-      if (S.anim === 'type' && i > act) skip = true;
-      if (S.anim === 'fade' && i > act) al = .35;
-      if (on) {
-        switch (S.anim) {
-          case 'pop': sc = 1.06 + .3 * Math.sin(p * Math.PI); break;
-          case 'bounce': sc = 1.1; dy = -Math.sin(p * Math.PI) * fs * .22; break;
-          case 'scale': sc = 1.08 + .22 * (1 - ease(p)); break;
-          case 'slide': sc = 1.08; dy = (1 - ease(p)) * fs * .3; al = ease(p); break;
-          case 'fade': sc = 1.08; al = .4 + .6 * p; break;
-          case 'type': sc = 1.06; break;
-        }
-      }
-      if (!skip) {
-        c.save();
-        c.translate(x + w.w / 2, y + dy); c.scale(sc, sc); c.globalAlpha *= al;
-        const f = on ? S.hlFont : S.font;
-        c.font = font(f, fs);
-        if (on && S.bgMode === 'word') {
-          const bw = w.w + fs * .36, bh2 = fs * 1.08;
-          rr(c, -bw / 2, -bh2 / 2, bw, bh2, rad);
-          c.fillStyle = rgba(S.bg, Math.max(.05, S.bgOp / 100)); c.fill();
-        }
-        const col = on ? S.hl : S.color;
-        if (S.glow) {
-          c.shadowColor = col; c.shadowBlur = fs * .4; c.fillStyle = col;
-          c.fillText(w.x, 0, 0); c.fillText(w.x, 0, 0); sh(false);
-        } else {
-          if (lw > 0) {
-            sh(S.shadow > 0); c.lineWidth = lw; c.lineJoin = 'round'; c.strokeStyle = S.stroke;
-            c.strokeText(w.x, 0, 0); sh(false);
-          } else sh(S.shadow > 0);
-        }
-        c.fillStyle = col; c.fillText(w.x, 0, 0);
-        c.restore();
-      }
-      x += w.w + gap;
-    }
-    y += lh;
-  }
-  c.restore();
+  ws.forEach((w, i) => { if (t >= w.s) act = i; });
+  const key = line.s + '|' + act + '|' + $('#upper').checked;
+  if (key === capKey) return;
+  capKey = key;
+  cap.innerHTML = ws.map((w, i) =>
+    `<span class="${i === act ? 'on' : ''}">${esc($('#upper').checked ? w.t.toUpperCase() : w.t)}</span>`).join(' ');
+  document.querySelectorAll('.line').forEach((el, i) => el.classList.toggle('cur', state.lines[i] === line));
 }
+let rafOn = false;
+function loop() { drawCap(); if (!vid.paused && !vid.ended) requestAnimationFrame(loop); else rafOn = false; }
+vid.addEventListener('play', () => { if (!rafOn) { rafOn = true; requestAnimationFrame(loop); } });
+vid.addEventListener('timeupdate', drawCap);
+vid.addEventListener('seeked', drawCap);
+['preset', 'size', 'pos', 'upper'].forEach(id => $('#' + id).addEventListener('input', () => { capKey = ''; fitCap(); drawCap(); }));
 
-/* ================= Preview ================= */
-const vid = $('vid'), cv = $('cv'), stage = $('stage');
-function fitStage() {
-  const hw = $('holder').clientWidth - (innerWidth < 900 ? 12 : 24);
-  if (hw <= 0) return;
-  const maxH = Math.max(220, innerHeight * (innerWidth < 900 ? .4 : .7));
-  const ar = state.vw / state.vh;
-  const w = Math.min(hw, maxH * ar), h = w / ar, d = Math.min(devicePixelRatio || 1, 1.25);
-  stage.style.width = w + 'px'; stage.style.height = h + 'px';
-  cv.width = Math.round(w * d); cv.height = Math.round(h * d);
-  redraw();
-}
-function draw() {
-  const c = cv.getContext('2d');
-  c.clearRect(0, 0, cv.width, cv.height);
-  if (S.show) drawCaps(c, cv.width, cv.height, vid.currentTime || 0, S);
-  updateActive();
-  if (!seeking) {
-    $('seek').value = state.dur ? (vid.currentTime / state.dur) * 1000 : 0;
-    $('time').textContent = fmt(vid.currentTime);
+/* ---------- editor de linhas ---------- */
+function renderLines() {
+  const box = $('#lines');
+  if (!state.lines.length) {
+    box.innerHTML = '<div class="empty">Nenhuma legenda ainda.<br>Envie o vídeo e gere a legenda automática.</div>';
+    return;
   }
-}
-let queued = false;
-function redraw() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; draw(); }); }
-let playing = false, seeking = false;
-function loop() { draw(); if (!vid.paused && !vid.ended) requestAnimationFrame(loop); else playing = false; }
-vid.addEventListener('play', () => { $('play').textContent = '⏸'; if (!playing) { playing = true; requestAnimationFrame(loop); } });
-['pause', 'ended'].forEach(e => vid.addEventListener(e, () => { $('play').textContent = '▶'; redraw(); }));
-['seeked', 'timeupdate', 'loadeddata'].forEach(e => vid.addEventListener(e, redraw));
-addEventListener('resize', fitStage);
-new (window.ResizeObserver || class { observe(){} unobserve(){} disconnect(){} })(fitStage).observe($('holder'));
-
-const togglePlay = () => { vid.paused ? vid.play().catch(() => {}) : vid.pause(); };
-$('play').onclick = togglePlay;
-stage.onclick = togglePlay;
-// Scrubbing estável: durante o arraste não mandamos centenas de seeks ao decoder.
-// O vídeo pausa, o usuário escolhe a posição e fazemos UM seek ao soltar.
-let scrub = { active: false, resume: false, target: 0 };
-const seekBar = $('seek');
-
-function beginScrub() {
-  if (scrub.active) return;
-  scrub.active = true;
-  scrub.resume = !vid.paused;
-  if (scrub.resume) vid.pause();
-  seeking = true;
-}
-function updateScrub(value) {
-  const duration = Number.isFinite(state.dur) ? state.dur : (vid.duration || 0);
-  scrub.target = duration * (Number(value) / 1000);
-  $('time').textContent = fmt(scrub.target);
-}
-async function finishScrub() {
-  if (!scrub.active) return;
-  const target = scrub.target;
-  const resume = scrub.resume;
-  scrub.active = false;
-  try {
-    if (Number.isFinite(target) && state.dur > 0) {
-      vid.currentTime = Math.max(0, Math.min(state.dur, target));
-      await new Promise(resolve => {
-        if (Math.abs(vid.currentTime - target) < 0.04) return resolve();
-        const done = () => { vid.removeEventListener('seeked', done); resolve(); };
-        vid.addEventListener('seeked', done, { once: true });
-        setTimeout(() => { vid.removeEventListener('seeked', done); resolve(); }, 1200);
-      });
-    }
-  } catch (_) {}
-  seeking = false;
-  redraw();
-  if (resume) vid.play().catch(() => {});
-}
-seekBar.addEventListener('pointerdown', beginScrub);
-seekBar.addEventListener('input', e => {
-  if (!scrub.active) beginScrub();
-  updateScrub(e.target.value);
-});
-seekBar.addEventListener('pointerup', finishScrub);
-seekBar.addEventListener('pointercancel', finishScrub);
-seekBar.addEventListener('change', () => {
-  if (!scrub.active) {
-    beginScrub();
-    updateScrub(seekBar.value);
-  }
-  finishScrub();
-});
-seekBar.addEventListener('keydown', e => {
-  if (['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key)) {
-    beginScrub();
-    setTimeout(() => updateScrub(seekBar.value), 0);
-  }
-});
-seekBar.addEventListener('blur', finishScrub);
-$('speed').onchange = e => { vid.playbackRate = +e.target.value; };
-$('eye').onclick = () => { S.show = !S.show; $('eye').classList.toggle('on', !S.show); redraw(); };
-$('safeBtn').onclick = () => $('safe').classList.toggle('on');
-addEventListener('keydown', e => {
-  if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$('editor').hidden) { e.preventDefault(); togglePlay(); }
-});
-
-/* ================= Fontes ================= */
-async function ensureFonts() {
-  const used = new Set([S.font, S.hlFont]);
-  try {
-    await Promise.all([...used].map(f => document.fonts.load(`${S.italic ? 'italic ' : ''}${SINGLE[f] ? 400 : S.weight} 64px "${FONTS[f]}"`)));
-  } catch (_) {}
-  redraw();
-}
-
-/* ================= Legendas: dados ================= */
-function reindex() {
-  const L = state.lines;
-  L.sort((a, b) => a.s - b.s);
-  L.forEach((l, i) => { const n = L[i + 1]; l.vis = Math.min(l.e + .25, n ? Math.max(n.s, l.e) : Infinity); });
-}
-function group(words, max) {
-  const out = []; let cur = [];
-  const flush = () => { if (cur.length) { out.push({ s: cur[0].s, e: cur[cur.length - 1].e, words: cur }); cur = []; } };
-  for (const w of words) {
-    const p = cur[cur.length - 1];
-    if (p && (cur.length >= max || w.s - p.e > .7)) flush();
-    cur.push(w);
-    if (/[.!?…]$/.test(w.t)) flush();
-  }
-  flush(); return out;
-}
-function toWords(chunks, dur) {
-  const out = [];
-  for (const c of chunks || []) {
-    if (!c || !c.timestamp) continue;
-    const s = +c.timestamp[0] || 0;
-    const e = Math.max(c.timestamp[1] == null ? dur : +c.timestamp[1], s + .05);
-    const ts = String(c.text || '').trim().split(/\s+/).filter(Boolean);
-    const seg = (e - s) / Math.max(1, ts.length);
-    ts.forEach((t, i) => out.push({ t, s: s + i * seg, e: s + (i + 1) * seg }));
-  }
-  return out;
-}
-const flatWords = () => state.lines.flatMap(l => l.words);
-function regroup() {
-  state.lines = group(flatWords(), S.maxWords);
-  reindex(); buildList(); redraw(); save();
-}
-function evenWords(texts, s, e) {
-  const seg = (e - s) / Math.max(1, texts.length);
-  return texts.map((t, i) => ({ t, s: s + i * seg, e: s + (i + 1) * seg }));
-}
-function parseSubs(txt) {
-  const out = [];
-  for (const b of txt.replace(/\r/g, '').replace(/^\uFEFF/, '').split(/\n\n+/)) {
-    const ls = b.split('\n').filter(l => l.trim());
-    const ti = ls.findIndex(l => l.includes('-->')); if (ti < 0) continue;
-    const [a, z] = ls[ti].split('-->');
-    const s = parseTC(a), e = parseTC(z.trim().split(/\s+/)[0]);
-    const text = ls.slice(ti + 1).join(' ').replace(/<[^>]+>/g, '').trim();
-    if (isNaN(s) || isNaN(e) || !text) continue;
-    out.push({ s, e, words: evenWords(text.split(/\s+/), s, e) });
-  }
-  return out;
-}
-
-/* ================= Lista de legendas ================= */
-function buildList() {
-  const box = $('list');
   box.innerHTML = state.lines.map((l, i) => `
-    <div class="ln" data-i="${i}">
-      <div class="tm"><input class="ts" type="number" step=".05" min="0" value="${l.s.toFixed(2)}" aria-label="Início"><input class="te" type="number" step=".05" min="0" value="${l.e.toFixed(2)}" aria-label="Fim"></div>
-      <textarea class="tx" rows="2" spellcheck="true">${esc(l.words.map(w => w.t).join(' '))}</textarea>
-      <div class="la"><button data-a="play" title="Ouvir">▶</button><button data-a="split" title="Dividir">✂</button><button data-a="del" title="Apagar">🗑</button></div>
-    </div>`).join('') || '<p style="color:var(--tx3);font-size:13px">Nenhuma legenda ainda. Use “Nova linha” ou importe um arquivo.</p>';
-  state.act = -2; updateActive();
-}
-$('list').addEventListener('change', e => {
-  const row = e.target.closest('.ln'); if (!row) return;
-  const l = state.lines[+row.dataset.i]; if (!l) return;
-  if (e.target.classList.contains('tx')) {
-    const ts = e.target.value.trim().split(/\s+/).filter(Boolean);
-    if (!ts.length) { state.lines.splice(+row.dataset.i, 1); }
-    else if (ts.length === l.words.length) l.words.forEach((w, i) => w.t = ts[i]);
-    else l.words = evenWords(ts, l.s, l.e);
-  } else {
-    const v = +e.target.value;
-    if (e.target.classList.contains('ts') && v < l.e) { l.s = v; l.words = evenWords(l.words.map(w => w.t), l.s, l.e); }
-    if (e.target.classList.contains('te') && v > l.s) { l.e = v; l.words = evenWords(l.words.map(w => w.t), l.s, l.e); }
-  }
-  reindex(); buildList(); redraw(); save();
-});
-$('list').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const i = +b.closest('.ln').dataset.i, l = state.lines[i];
-  if (b.dataset.a === 'play') { vid.currentTime = l.s; vid.play().catch(() => {}); }
-  if (b.dataset.a === 'del') { state.lines.splice(i, 1); reindex(); buildList(); redraw(); save(); }
-  if (b.dataset.a === 'split' && l.words.length > 1) {
-    const m = Math.ceil(l.words.length / 2), a = l.words.slice(0, m), z = l.words.slice(m);
-    state.lines.splice(i, 1, { s: a[0].s, e: a[a.length - 1].e, words: a }, { s: z[0].s, e: z[z.length - 1].e, words: z });
-    reindex(); buildList(); redraw(); save();
-  }
-});
-$('addLine').onclick = () => {
-  const s = vid.currentTime || 0, e = Math.min(s + 1.5, state.dur || s + 1.5);
-  state.lines.push({ s, e, words: evenWords(['Nova', 'legenda'], s, e) });
-  reindex(); buildList(); redraw(); save();
-};
-$('impBtn').onclick = () => $('impFile').click();
-$('impFile').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const l = parseSubs(await f.text());
-  if (!l.length) return toast('Não encontrei legendas nesse arquivo.', true);
-  state.lines = l; reindex(); buildList(); redraw(); save(); toast(`${l.length} legendas importadas`);
-};
-function updateActive() {
-  const l = findLine(vid.currentTime || 0), i = l ? state.lines.indexOf(l) : -1;
-  if (i === state.act) return;
-  state.act = i;
-  $$('#list .ln').forEach((r, k) => r.classList.toggle('act', k === i));
-  if (i >= 0 && !vid.paused && !$('t-lines').hidden) $$('#list .ln')[i]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-}
-
-/* ================= Painel de estilo ================= */
-function renderPresets() {
-  const box = $('presets'); box.innerHTML = '';
-  PRESETS.forEach(([name, o], i) => {
-    const p = { ...DEF, ...o };
-    const d = document.createElement('button');
-    d.className = 'pc' + (i === presetIdx ? ' on' : '');
-    const f = FONTS[p.font];
-    const sp = document.createElement('span');
-    sp.textContent = p.up ? name.toUpperCase() : name;
-    Object.assign(sp.style, {
-      fontFamily: `"${f}",sans-serif`, fontWeight: SINGLE[p.font] ? 400 : p.weight, color: p.color,
-      fontStyle: p.italic ? 'italic' : 'normal',
-      webkitTextStroke: p.strokeW ? Math.min(2, p.strokeW / 4) + 'px ' + p.stroke : '0', paintOrder: 'stroke fill',
-      textShadow: p.glow ? `0 0 8px ${p.hl},0 0 16px ${p.hl}` : (p.shadow ? '0 2px 4px rgba(0,0,0,.7)' : 'none'),
-      background: p.bgMode !== 'none' ? p.bg : 'transparent', borderRadius: p.bgMode !== 'none' ? '5px' : '0',
-    });
-    d.appendChild(sp);
-    d.onclick = () => applyPreset(i);
-    box.appendChild(d);
+    <div class="line" data-i="${i}">
+      <input type="number" step="0.1" min="0" value="${l.s.toFixed(1)}" data-f="s" aria-label="Início (segundos)">
+      <input type="number" step="0.1" min="0" value="${l.e.toFixed(1)}" data-f="e" aria-label="Fim (segundos)">
+      <input type="text" value="${esc(l.text)}" data-f="text" aria-label="Texto da legenda">
+      <button class="del" data-del="${i}" aria-label="Apagar linha">✕</button>
+    </div>`).join('');
+  box.querySelectorAll('.line').forEach(el => {
+    const i = +el.dataset.i;
+    el.addEventListener('click', e => { if (e.target.tagName !== 'INPUT') { vid.currentTime = state.lines[i].s; } });
+    el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+      const l = state.lines[i];
+      if (inp.dataset.f === 'text') { l.text = inp.value; l.words = null; }
+      else { l[inp.dataset.f] = Math.max(0, +inp.value || 0); l.words = null; }
+      capKey = ''; drawCap();
+    }));
+  });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    state.lines.splice(+b.dataset.del, 1);
+    renderLines(); capKey = ''; drawCap();
   });
 }
-function applyPreset(i) {
-  presetIdx = i;
-  const keep = { size: S.size, pos: S.pos, maxWords: S.maxWords, anim: S.anim, show: S.show };
-  Object.assign(S, DEF, PRESETS[i][1], keep);
-  $$('.pc').forEach((c, k) => c.classList.toggle('on', k === i));
-  syncUI(); ensureFonts(); save();
+function setLines(lines) {
+  state.lines = lines
+    .filter(l => l && l.text && l.text.trim())
+    .map(l => ({ s: Math.max(0, l.s || 0), e: Math.max((l.s || 0) + 0.2, l.e || (l.s || 0) + 2), text: l.text.trim(), words: l.words || null }))
+    .sort((a, b) => a.s - b.s);
+  renderLines(); capKey = ''; drawCap();
 }
-function setVal(el) {
-  const v = el.parentElement.querySelector('.v');
-  if (v) v.textContent = el.value + (v.dataset.u || (el.dataset.k === 'strokeW' || el.dataset.k === 'radius' ? 'px' : ''));
-}
-function syncUI() {
-  $$('[data-k]').forEach(el => {
-    const v = S[el.dataset.k];
-    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
-    if (el.type === 'range') setVal(el);
+$('#addBtn').onclick = () => {
+  const t = vid.currentTime || 0;
+  state.lines.push({ s: t, e: t + 2, text: 'Nova legenda', words: null });
+  setLines(state.lines);
+};
+
+/* ---------- importar SRT/VTT ---------- */
+$('#srtBtn').onclick = () => $('#srtFile').click();
+$('#srtFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const txt = await f.text();
+  const tc = s => { const m = s.match(/(?:(\d+):)?(\d+):(\d+)[,.](\d+)/); return m ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000 : 0; };
+  const lines = [];
+  txt.replace(/\r/g, '').split(/\n\n+/).forEach(bloco => {
+    const m = bloco.match(/(\d+:\d+:\d+[,.]\d+|\d+:\d+[,.]\d+)\s*-->\s*(\d+:\d+:\d+[,.]\d+|\d+:\d+[,.]\d+)\n([\s\S]+)/);
+    if (m) lines.push({ s: tc(m[1]), e: tc(m[2]), text: m[3].replace(/<[^>]+>/g, '').replace(/\n/g, ' ') });
   });
-  $$('#anims button').forEach(b => b.classList.toggle('on', b.dataset.anim === S.anim));
-  $('eye').classList.toggle('on', !S.show);
-}
-$$('[data-k]').forEach(el => {
-  const h = () => {
-    const k = el.dataset.k;
-    S[k] = el.type === 'checkbox' ? el.checked : (el.type === 'range' || k === 'weight') ? +el.value : el.value;
-    if (el.type === 'range') setVal(el);
-    if (k === 'font' || k === 'hlFont' || k === 'weight' || k === 'italic') ensureFonts();
-    redraw(); save();
-  };
-  el.addEventListener('input', h); el.addEventListener('change', h);
-});
-$('maxWords').addEventListener('change', () => { if (state.lines.length) regroup(); });
-$('anims').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  S.anim = b.dataset.anim; syncUI(); redraw(); save();
-  if (vid.paused && state.lines.length) { const l = findLine(vid.currentTime) || state.lines[0]; vid.currentTime = l.s; }
-});
-$('tabs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  $$('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['styles', 'adjust', 'lines'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
-});
+  if (!lines.length) return toast('Não achei legendas nesse arquivo.', true);
+  setLines(lines);
+  toast(lines.length + ' linhas importadas.');
+};
 
-/* ================= Persistência ================= */
-const fkey = f => f ? `${f.name}|${f.size}` : '';
-let saveT;
-function save() {
-  clearTimeout(saveT);
-  saveT = setTimeout(() => {
-    try { localStorage.setItem('clipa_proj', JSON.stringify({ key: fkey(state.file), S, presetIdx, lines: state.lines })); } catch (_) {}
-  }, 400);
-}
-function loadSaved() { try { return JSON.parse(localStorage.getItem('clipa_proj')); } catch (_) { return null; } }
-
-/* ================= Transcrição (Web Worker) ================= */
-const WORKER = `
-import {pipeline,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
-env.allowLocalModels=false;
-let pipe=null,key='';
-const cb=p=>{if(p.status==='progress')self.postMessage({type:'dl',p:p.progress||0});};
-self.onmessage=async({data:d})=>{
-  try{
-    const k=d.model+'|'+d.device;
-    if(key!==k){
-      try{ pipe=await pipeline('automatic-speech-recognition',d.model,d.device?{device:d.device,progress_callback:cb}:{progress_callback:cb}); }
-      catch(e){ if(d.device){ pipe=await pipeline('automatic-speech-recognition',d.model,{progress_callback:cb}); } else throw e; }
-      key=k;
-    }
-    self.postMessage({type:'run'});
-    const o={chunk_length_s:30,stride_length_s:5,task:d.task};
-    if(d.lang)o.language=d.lang;
-    let r;
-    try{ r=await pipe(d.audio,{...o,return_timestamps:'word'}); }
-    catch(e){ r=await pipe(d.audio,{...o,return_timestamps:true}); }
-    self.postMessage({type:'done',chunks:r.chunks||[],text:r.text||''});
-  }catch(e){ self.postMessage({type:'err',msg:String((e&&e.message)||e)}); }
-};`;
-
-function setLoad(p, msg) {
-  $('loader').hidden = false; $('loadMsg').textContent = msg;
-  const bar = $('loadBar');
-  bar.parentElement.classList.toggle('ind', p == null);
-  bar.style.width = p == null ? '' : clamp(p, 0, 100) + '%';
-}
-async function decodeAudio(file) {
+/* ---------- legenda automática (Whisper no navegador) ---------- */
+let transcriber = null;
+async function decodeAudio16k(file) {
   const buf = await file.arrayBuffer();
   const AC = window.AudioContext || window.webkitAudioContext;
-  const ac = new AC(); let ab;
-  try { ab = await ac.decodeAudioData(buf); } finally { try { ac.close(); } catch (_) {} }
-  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(ab.duration * 16000)), 16000);
-  const src = off.createBufferSource(); src.buffer = ab; src.connect(off.destination); src.start();
-  const out = await off.startRendering();
-  return new Float32Array(out.getChannelData(0));
+  const ac = new AC();
+  const decoded = await ac.decodeAudioData(buf);
+  const len = Math.ceil(decoded.duration * 16000);
+  const off = new OfflineAudioContext(1, len, 16000);
+  const src = off.createBufferSource();
+  src.buffer = decoded;
+  src.connect(off.destination);
+  src.start();
+  const rendered = await off.startRendering();
+  ac.close().catch(() => {});
+  return rendered.getChannelData(0);
 }
-function runWhisper(audio) {
-  return new Promise((res, rej) => {
-    let w;
-    try { w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })), { type: 'module' }); }
-    catch (e) { return rej(new Error('Seu navegador não suporta a IA local. Atualize o navegador.')); }
-    w.onmessage = ({ data: d }) => {
-      if (d.type === 'dl') setLoad(d.p, `Baixando modelo de IA… ${Math.round(d.p)}%`);
-      else if (d.type === 'run') setLoad(null, 'Transcrevendo o áudio…');
-      else if (d.type === 'done') { w.terminate(); res(d); }
-      else if (d.type === 'err') { w.terminate(); rej(new Error(d.msg)); }
-    };
-    w.onerror = e => { w.terminate(); rej(new Error(e.message || 'Falha ao iniciar a IA.')); };
-    setLoad(0, 'Carregando modelo de IA…');
-    w.postMessage({
-      audio, model: $('model').value, lang: $('lang').value,
-      task: $('translate').checked ? 'translate' : 'transcribe',
-      device: $('gpu').checked && navigator.gpu ? 'webgpu' : null
-    }, [audio.buffer]);
-  });
-}
-
-/* ================= Abrir arquivo ================= */
-async function openFile(f) {
-  if (!f) return;
-  if (!/^(video|audio)\//.test(f.type) && !/\.(mp4|mov|webm|mkv|mp3|wav|m4a|ogg|aac)$/i.test(f.name)) return toast('Formato não suportado.', true);
-  state.file = f;
-  if (vid.src) URL.revokeObjectURL(vid.src);
-  vid.src = URL.createObjectURL(f);
-  setLoad(null, 'Lendo arquivo…');
-  await new Promise(r => { vid.onloadedmetadata = r; vid.onerror = r; setTimeout(r, 5000); vid.load(); });
-  state.dur = isFinite(vid.duration) ? vid.duration : 0;
-  state.hasVideo = vid.videoWidth > 0;
-  state.vw = vid.videoWidth || 1080; state.vh = vid.videoHeight || 1920;
-  stage.classList.toggle('audio', !state.hasVideo);
+$('#autoBtn').onclick = async () => {
+  if (state.busy) return;
+  if (!state.file) return toast('Envie o vídeo primeiro.', true);
+  state.busy = true;
+  $('#autoBtn').disabled = true;
+  showStatus(0.02, 'Preparando a IA de legenda…');
   try {
-    const saved = loadSaved();
-    if (saved && saved.key === fkey(f) && saved.lines?.length && confirm('Encontrei um projeto salvo deste arquivo. Restaurar?')) {
-      Object.assign(S, saved.S); presetIdx = saved.presetIdx || 0; state.lines = saved.lines;
-    } else if (!$('noai').checked) {
-      state.busy = true; keepAwake(true);
-      setLoad(null, 'Extraindo áudio…');
-      const audio = await decodeAudio(f);
-      const r = await runWhisper(audio);
-      const words = toWords(r.chunks, state.dur);
-      if (!words.length) throw new Error('Nenhuma fala foi detectada.');
-      state.lines = group(words, S.maxWords);
-    } else state.lines = [];
-    enterEditor();
+    if (!transcriber) {
+      showStatus(0.05, 'Baixando o modelo de legenda (só na primeira vez, ~40 MB)…');
+      const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');
+      env.allowLocalModels = false;
+      transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
+        dtype: 'q8',
+        progress_callback: p => {
+          if (p.status === 'progress' && p.total) showStatus(0.05 + 0.35 * (p.loaded / p.total), 'Baixando o modelo de legenda… ' + Math.round(100 * p.loaded / p.total) + '%');
+        }
+      });
+    }
+    showStatus(0.45, 'Ouvindo o áudio do vídeo…');
+    const audio = await decodeAudio16k(state.file);
+    showStatus(0.55, 'Transcrevendo… isso pode levar um tempo em vídeo longo.');
+    const out = await transcriber(audio, {
+      language: 'portuguese', task: 'transcribe',
+      return_timestamps: true, chunk_length_s: 30, stride_length_s: 5
+    });
+    const chunks = (out.chunks && out.chunks.length) ? out.chunks : [{ timestamp: [0, state.dur || 2], text: out.text || '' }];
+    const lines = [];
+    chunks.forEach(c => {
+      const s = c.timestamp[0] || 0;
+      let e = c.timestamp[1];
+      if (e == null || e <= s) e = s + Math.max(1.2, c.text.trim().split(/\s+/).length * 0.42);
+      /* quebra falas longas em linhas curtas de leitura */
+      const words = c.text.trim().split(/\s+/).filter(Boolean);
+      const per = 6;
+      for (let i = 0; i < words.length; i += per) {
+        const part = words.slice(i, i + per);
+        const ps = s + (e - s) * i / words.length;
+        const pe = s + (e - s) * Math.min(words.length, i + per) / words.length;
+        lines.push({
+          s: ps, e: pe, text: part.join(' '),
+          words: part.map((t, j) => ({ t, s: ps + (pe - ps) * j / part.length, e: ps + (pe - ps) * (j + 1) / part.length }))
+        });
+      }
+    });
+    if (!lines.length) throw new Error('A IA não ouviu fala nesse vídeo.');
+    setLines(lines);
+    showStatus(1, 'Legenda pronta: ' + lines.length + ' linhas. Confira e baixe o MP4.');
+    toast('Legenda automática pronta.');
   } catch (err) {
-    state.busy = false; keepAwake(false);
     console.error(err);
-    $('loader').hidden = true;
-    toast('Erro: ' + (err.message || err), true);
+    showStatus(0, 'Falha na legenda automática: ' + (err.message || err));
+    toast('Não consegui gerar a legenda automática. Tente importar um SRT.', true);
+  } finally {
+    state.busy = false;
+    $('#autoBtn').disabled = false;
+    setTimeout(() => { if (!state.busy) $('#status').classList.remove('on'); }, 5000);
   }
-}
-function enterEditor() {
-  state.busy = false; keepAwake(false);
-  $('home').hidden = true; $('editor').hidden = false;
-  reindex(); renderPresets(); syncUI(); buildList();
-  requestAnimationFrame(() => { fitStage(); ensureFonts(); });
-  save();
-  if (!state.lines.length) { $$('#tabs button')[2].click(); toast('Adicione ou importe suas legendas.'); }
-}
-const drop = $('drop');
-$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; openFile(f); };
-['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
-['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
-drop.addEventListener('drop', e => openFile(e.dataTransfer.files[0]));
-drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
-
-/* ================= Exportar SRT / VTT ================= */
-function textOf(l) { return l.words.map(w => w.t).join(' '); }
-$('srtBtn').onclick = () => {
-  if (!state.lines.length) return toast('Sem legendas.', true);
-  download('legenda.srt', state.lines.map((l, i) => `${i + 1}\n${tc(l.s, ',')} --> ${tc(l.e, ',')}\n${textOf(l)}\n`).join('\n'));
-};
-$('vttBtn').onclick = () => {
-  if (!state.lines.length) return toast('Sem legendas.', true);
-  download('legenda.vtt', 'WEBVTT\n\n' + state.lines.map(l => `${tc(l.s, '.')} --> ${tc(l.e, '.')}\n${textOf(l)}\n`).join('\n'));
-};
-$('newBtn').onclick = () => { if (confirm('Descartar este projeto e começar outro?')) location.reload(); };
-
-/* ================= Exportação independente (não bloqueia o preview) ================= */
-function setExporting(on) {
-  state.busy = on;
-  $('exportBtn').disabled = on;
-  $('cancelBtn').hidden = !on;
-  $('expbar').hidden = !on;
-  ['srtBtn', 'vttBtn', 'newBtn'].forEach(id => $(id).disabled = on);
-  if (!on) $('expFill').style.width = '0';
-}
-
-let activeExport = null;
-let wakeLock = null;
-async function keepAwake(on) {
-  try {
-    if (on && navigator.wakeLock && !wakeLock) wakeLock = await navigator.wakeLock.request('screen');
-    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
-  } catch (_) {}
-}
-$('cancelBtn').onclick = () => {
-  if (activeExport) activeExport.cancelled = true;
 };
 
-function waitMedia(video, eventName, timeout = 15000) {
-  return new Promise((resolve, reject) => {
-    if (eventName === 'loadedmetadata' && video.readyState >= 1) return resolve();
-    if (eventName === 'canplay' && video.readyState >= 3) return resolve();
-    let timer;
-    const clean = () => {
-      clearTimeout(timer);
-      video.removeEventListener(eventName, done);
-      video.removeEventListener('error', fail);
-    };
-    const done = () => { clean(); resolve(); };
-    const fail = () => { clean(); reject(new Error('Não foi possível decodificar o vídeo para exportação.')); };
-    video.addEventListener(eventName, done, { once: true });
-    video.addEventListener('error', fail, { once: true });
-    timer = setTimeout(() => { clean(); reject(new Error('O vídeo demorou demais para preparar a exportação.')); }, timeout);
-  });
+/* ---------- status ---------- */
+let statusT0 = 0;
+function showStatus(frac, msg) {
+  $('#status').classList.add('on');
+  $('#fill').style.width = Math.round(Math.min(1, frac) * 100) + '%';
+  $('#statusMsg').textContent = msg;
 }
 
-function waitSeek(video, time) {
-  return new Promise((resolve, reject) => {
-    if (Math.abs(video.currentTime - time) < 0.025) return resolve();
-    const done = () => { cleanup(); resolve(); };
-    const fail = () => { cleanup(); reject(new Error('Falha ao posicionar o vídeo para exportação.')); };
-    const cleanup = () => {
-      video.removeEventListener('seeked', done);
-      video.removeEventListener('error', fail);
-      clearTimeout(timer);
-    };
-    const timer = setTimeout(() => { cleanup(); reject(new Error('Tempo esgotado ao posicionar o vídeo.')); }, 10000);
-    video.addEventListener('seeked', done, { once: true });
-    video.addEventListener('error', fail, { once: true });
-    video.currentTime = time;
-  });
+/* ---------- ASS: legenda queimada palavra a palavra ---------- */
+function assColor(hex) {
+  const m = hex.match(/#(..)(..)(..)/);
+  return '&H00' + m[3] + m[2] + m[1];
+}
+function assTime(s) {
+  s = Math.max(0, s);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = Math.floor(s % 60), cs = Math.round((s % 1) * 100);
+  return h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + '.' + String(cs).padStart(2, '0');
+}
+const assEsc = s => String(s).replace(/\\/g, '\\\\').replace(/[{}]/g, '').replace(/\n/g, ' ');
+function buildAss(outW, outH) {
+  const p = PRESETS[$('#preset').value];
+  const fs = Math.round(outW * (+$('#size').value) / 100);
+  const pos = +$('#pos').value;
+  const marginV = Math.max(10, Math.round(outH * (100 - pos) / 100 - fs / 2));
+  const box = p.box;
+  const style = [
+    'Style: Clipa,DejaVu Sans,' + fs,
+    assColor(p.hl),          /* Primary: palavra já falada (destaque) */
+    '&H00FFFFFF',            /* Secondary: palavra ainda não falada */
+    '&H00000000',            /* Outline */
+    box ? '&HC8000000' : '&H64000000',
+    '-1,0,0,0,100,100,0,0',
+    box ? '3' : '1',         /* BorderStyle: 3 = caixa, 1 = contorno */
+    box ? Math.max(6, Math.round(fs * 0.22)) : Math.max(3, Math.round(fs * 0.09)),
+    box ? '0' : '2',
+    '2',                     /* Alignment: baixo, centro */
+    Math.round(outW * 0.06), Math.round(outW * 0.06), marginV, '1'
+  ].join(',');
+  const events = state.lines.map(l => {
+    const ws = wordsOf(l);
+    const karaoke = ws.map(w => {
+      const cs = Math.max(1, Math.round((w.e - w.s) * 100));
+      const t = $('#upper').checked ? w.t.toUpperCase() : w.t;
+      return '{\\k' + cs + '}' + assEsc(t);
+    }).join(' ');
+    return `Dialogue: 0,${assTime(l.s)},${assTime(l.e)},Clipa,,0,0,0,,${karaoke}`;
+  }).join('\n');
+  return `[Script Info]
+Title: Clipa
+ScriptType: v4.00+
+PlayResX: ${outW}
+PlayResY: ${outH}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+${style}
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+${events}
+`;
 }
 
-/* ================= Exportação MP4 (igual ao Moldurar) =================
-   Antes: gravava em tempo real com MediaRecorder — no Chrome do
-   Samsung ele não grava MP4 (saía WebM), a legenda travava junto
-   com o vídeo e não dava para ver o andamento direito.
-   Agora, em 2 etapas, com progresso e tempo o tempo todo:
-   1) Renderiza quadro a quadro (30 fps): posiciona o vídeo em
-      cada instante, desenha o quadro + legenda por cima e captura.
-      Não depende do vídeo "tocar", então a legenda não trava e a
-      tela continua respondendo (dá para cancelar).
-   2) FFmpeg.wasm (o mesmo do Moldurar Vídeos) junta o vídeo
-      renderizado com o áudio original e codifica em MP4 de
-      verdade (H.264 + AAC), corrigindo o relógio da gravação.
-   Se o FFmpeg não carregar (sem internet, por exemplo), entrega
-   a gravação da etapa 1 como reserva, com o nome certo. */
-let ffmpegClipa = null, ffmpegFetch = null, ffmpegProg = null;
-function loadScriptClipa(src) {
+/* ---------- exportar MP4 com FFmpeg ---------- */
+let ff = null, ffFetch = null, ffProg = null, ffLog = [];
+function loadScript(src) {
   return new Promise((resolve, reject) => {
     const el = document.createElement('script');
     el.src = src; el.onload = resolve;
-    el.onerror = () => reject(new Error('Não foi possível baixar o FFmpeg.'));
+    el.onerror = () => reject(new Error('Não foi possível baixar o FFmpeg. Confira a internet.'));
     document.head.appendChild(el);
   });
 }
-async function loadFFmpegClipa() {
-  if (ffmpegClipa) return ffmpegClipa;
-  if (!window.FFmpeg) await loadScriptClipa('https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js');
+async function loadFFmpeg() {
+  if (ff) return ff;
+  if (!window.FFmpeg) await loadScript('https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js');
   const { createFFmpeg, fetchFile } = window.FFmpeg;
-  ffmpegClipa = createFFmpeg({
-    log: false,
-    ...(typeof SharedArrayBuffer === 'undefined'
-      ? { corePath: 'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js' } : {}),
-    progress: p => { if (ffmpegProg) ffmpegProg(Math.min(1, Math.max(0, p.ratio || 0))); }
+  ff = createFFmpeg({
+    log: true,
+    logger: ({ message }) => { ffLog.push(message); if (ffLog.length > 60) ffLog.shift(); },
+    /* Single-thread sempre: funciona em qualquer navegador, sem
+       depender de cabeçalhos especiais do servidor. */
+    corePath: 'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js',
+    progress: p => { if (ffProg) ffProg(Math.min(1, Math.max(0, p.ratio || 0))); }
   });
-  await ffmpegClipa.load();
-  ffmpegFetch = fetchFile;
-  return ffmpegClipa;
+  await ff.load();
+  ffFetch = fetchFile;
+  return ff;
 }
-const fmtClock = s => {
-  s = Math.max(0, Math.round(s));
-  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+$('#cancelBtn').onclick = () => {
+  state.cancel = true;
+  try { if (ff) ff.exit(); } catch (_) {}
+  ff = null;
+  showStatus(0, 'Exportação cancelada.');
 };
-
-$('exportBtn').onclick = async () => {
+$('#exportBtn').onclick = async () => {
   if (state.busy) return;
-  if (!state.file) return toast('Selecione um vídeo ou áudio antes de exportar.', true);
-  if (!state.lines.length) return toast('Adicione ou gere as legendas antes de exportar.', true);
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream)
-    return toast('Este navegador não oferece gravação de vídeo. Use o Chrome atualizado.', true);
-
-  const mime = [
-    'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm',
-    'video/mp4;codecs=avc1', 'video/mp4'
-  ].find(type => MediaRecorder.isTypeSupported(type));
-  if (!mime) return toast('Este navegador não grava vídeo (sem MediaRecorder). Tente no Chrome atualizado.', true);
-  const recExt = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
-
-  setExporting(true);
-  keepAwake(true);
-  const job = { cancelled: false, recorder: null, stream: null, exportVideo: null };
-  activeExport = job;
-  let chunks = [];
-  let stopResolve;
-  const stopped = new Promise(resolve => stopResolve = resolve);
-  const t0 = Date.now();
-  const showProg = (frac, msg) => {
-    $('expFill').style.width = (Math.min(1, frac) * 100).toFixed(1) + '%';
-    $('expMsg').textContent = msg;
-  };
-
+  if (!state.file) return toast('Envie o vídeo primeiro.', true);
+  if (!state.lines.length) return toast('Gere ou adicione a legenda antes de baixar.', true);
+  state.busy = true;
+  state.cancel = false;
+  $('#exportBtn').disabled = true;
+  statusT0 = Date.now();
+  let wake = null;
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (_) {}
   try {
-    await ensureFonts();
-    showProg(0, 'Preparando exportação MP4…');
+    showStatus(0.03, 'Carregando o FFmpeg (só na primeira vez, ~30 MB)…');
+    const ffmpeg = await loadFFmpeg();
+    if (state.cancel) return;
 
-    const exportVideo = document.createElement('video');
-    job.exportVideo = exportVideo;
-    exportVideo.muted = true;
-    exportVideo.playsInline = true;
-    exportVideo.preload = 'auto';
-    exportVideo.src = URL.createObjectURL(state.file);
-    exportVideo.style.cssText = 'position:fixed;width:2px;height:2px;left:-10px;top:-10px;opacity:0;pointer-events:none;';
-    document.body.appendChild(exportVideo);
+    const inExt = (state.file.name.match(/\.(mp4|mov|webm|mkv)$/i) || [, 'mp4'])[1].toLowerCase();
+    const inName = 'original.' + inExt;
+    /* Saída no tamanho do vídeo original, teto 1080 de largura. */
+    let outW = state.vw || 1080, outH = state.vh || 1920;
+    const sc = Math.min(1, 1080 / outW, 1920 / outH);
+    outW = Math.max(2, Math.round(outW * sc / 2) * 2);
+    outH = Math.max(2, Math.round(outH * sc / 2) * 2);
 
-    await waitMedia(exportVideo, 'loadedmetadata');
-    await waitMedia(exportVideo, 'canplay');
-    const duration = exportVideo.duration || state.dur || 0;
-    if (!duration || !isFinite(duration)) throw new Error('Não consegui ler a duração do vídeo.');
+    showStatus(0.08, 'Preparando vídeo, legenda e fonte…');
+    ffmpeg.FS('writeFile', inName, await ffFetch(state.file));
+    ffmpeg.FS('writeFile', 'legenda.ass', new TextEncoder().encode(buildAss(outW, outH)));
+    const fontBuf = await (await fetch('fonts/DejaVuSans-Bold.ttf')).arrayBuffer();
+    ffmpeg.FS('writeFile', 'DejaVuSans-Bold.ttf', new Uint8Array(fontBuf));
 
-    const sourceW = state.hasVideo ? Math.max(2, exportVideo.videoWidth || state.vw) : 1080;
-    const sourceH = state.hasVideo ? Math.max(2, exportVideo.videoHeight || state.vh) : 1920;
-    const scale = Math.min(1, 1920 / Math.max(sourceW, sourceH), 1080 / Math.min(sourceW, sourceH));
-    const W = Math.max(2, Math.round(sourceW * scale / 2) * 2);
-    const H = Math.max(2, Math.round(sourceH * scale / 2) * 2);
-    const fps = 30;
-    const totalFrames = Math.max(1, Math.ceil(duration * fps));
-
-    const canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) throw new Error('Não foi possível criar o canvas de exportação.');
-
-    const drawBg = () => {
-      if (state.hasVideo) { ctx.drawImage(exportVideo, 0, 0, W, H); return; }
-      const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, '#1b2540'); g.addColorStop(1, '#0b0d12');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ffLog = [];
+    ffProg = r => {
+      const elapsed = (Date.now() - statusT0) / 1000;
+      const eta = r > 0.03 ? elapsed / r - elapsed : 0;
+      showStatus(0.1 + r * 0.88,
+        `Gerando o MP4 com a legenda por cima · ${Math.round(r * 100)}% · ${fmt(elapsed)}${eta ? ' · faltam ~' + fmt(eta) : ''}`);
     };
-    const drawAt = t => { drawBg(); if (S.show) drawCaps(ctx, W, H, t, S); };
-
-    /* Etapa 1: renderizar quadro a quadro. captureStream(0) +
-       requestFrame() captura só o quadro desenhado, sem depender
-       do relógio do vídeo tocando. */
-    const stream = canvas.captureStream(0);
-    job.stream = stream;
-    const track = stream.getVideoTracks()[0];
-    const canStep = track && typeof track.requestFrame === 'function';
-    const pixels = W * H;
-    const recorder = new MediaRecorder(stream, {
-      mimeType: mime,
-      videoBitsPerSecond: Math.max(6000000, Math.min(16000000, Math.round(pixels * fps * 0.09)))
-    });
-    job.recorder = recorder;
-    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-    recorder.onerror = e => { console.error('MediaRecorder:', e.error || e); job.cancelled = true; };
-    recorder.onstop = () => stopResolve();
-
-    await waitSeek(exportVideo, 0);
-    drawAt(0);
-    const recStart = performance.now();
-    recorder.start(1000);
-
-    if (canStep) {
-      for (let i = 0; i < totalFrames; i++) {
-        if (job.cancelled) break;
-        const t = Math.min(duration - 0.001, i / fps);
-        try { await waitSeek(exportVideo, t); } catch (_) { /* quadro repetido é melhor que travar */ }
-        drawAt(t);
-        track.requestFrame();
-        if (i % 5 === 0 || i === totalFrames - 1) {
-          const frac = (i + 1) / totalFrames;
-          const elapsed = (Date.now() - t0) / 1000;
-          const eta = frac > 0.02 ? elapsed / frac - elapsed : 0;
-          showProg(frac * 0.7,
-            `Renderizando legendas · ${Math.round(frac * 100)}% · quadro ${i + 1}/${totalFrames} · ${fmtClock(elapsed)}${eta ? ' · faltam ~' + fmtClock(eta) : ''}`);
-          await new Promise(r => setTimeout(r, 0)); /* deixa a barra pintar */
-        }
-      }
-    } else {
-      /* Reserva sem requestFrame: toca e desenha em tempo real. */
-      exportVideo.muted = true;
-      await exportVideo.play();
-      await new Promise(resolve => {
-        const tick = () => {
-          if (job.cancelled || exportVideo.ended) return resolve();
-          drawAt(exportVideo.currentTime);
-          const frac = Math.min(1, exportVideo.currentTime / duration);
-          showProg(frac * 0.7, `Renderizando legendas · ${Math.round(frac * 100)}% · ${fmtClock((Date.now() - t0) / 1000)}`);
-          requestAnimationFrame(tick);
-        };
-        tick();
-      });
-      exportVideo.pause();
-    }
-    const recWall = (performance.now() - recStart) / 1000;
-    if (recorder.state !== 'inactive') recorder.stop();
-    await stopped;
-    if (job.cancelled) { toast('Exportação cancelada.'); return; }
-
-    const recBlob = new Blob(chunks, { type: recExt === 'mp4' ? 'video/mp4' : 'video/webm' });
-    if (recBlob.size < 10000) throw new Error('O vídeo renderizado ficou vazio ou incompleto.');
-
-    /* Etapa 2: FFmpeg junta com o áudio original e faz o MP4. */
-    let outBlob = null;
-    try {
-      showProg(0.72, 'Carregando o FFmpeg para gerar o MP4…');
-      const ff = await loadFFmpegClipa();
-      const origExt = (state.file.name.match(/\.(mp4|mov|webm|mkv|mp3|wav|m4a|ogg|aac)$/i) || [, 'mp4'])[1].toLowerCase();
-      ff.FS('writeFile', 'cap.' + recExt, await ffmpegFetch(recBlob));
-      ff.FS('writeFile', 'orig.' + origExt, await ffmpegFetch(state.file));
-      /* A gravação quadro a quadro dura o tempo de renderizar, não
-         o tempo do vídeo: setpts recoloca cada quadro no seu
-         instante (duração alvo / duração gravada). */
-      const factor = Math.max(0.05, Math.min(20, duration / Math.max(0.1, recWall)));
-      ffmpegProg = r => showProg(0.72 + r * 0.28,
-        `Gerando MP4 (H.264 + áudio) · ${Math.round(r * 100)}% · ${fmtClock((Date.now() - t0) / 1000)}`);
-      await ff.run(
-        '-i', 'cap.' + recExt,
-        '-i', 'orig.' + origExt,
-        '-map', '0:v:0', '-map', '1:a?',
-        '-vf', `setpts=PTS*${factor.toFixed(6)},fps=${fps}`,
-        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
-        '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac', '-b:a', '160k',
-        '-t', duration.toFixed(3),
-        '-movflags', '+faststart',
-        'saida.mp4'
-      );
-      ffmpegProg = null;
-      const data = ff.FS('readFile', 'saida.mp4');
-      outBlob = new Blob([data.buffer], { type: 'video/mp4' });
-      ['cap.' + recExt, 'orig.' + origExt, 'saida.mp4'].forEach(f => { try { ff.FS('unlink', f); } catch (_) {} });
-      if (outBlob.size < 10000) outBlob = null;
-    } catch (e) {
-      console.error('FFmpeg:', e);
-      ffmpegProg = null;
-      outBlob = null;
-    }
-
-    const finalBlob = outBlob || recBlob;
-    const ext = outBlob ? 'mp4' : recExt;
-    const url = URL.createObjectURL(finalBlob);
+    await ffmpeg.run(
+      '-i', inName,
+      '-vf', `scale=${outW}:${outH},subtitles=legenda.ass:fontsdir=.`,
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
+      '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', '-b:a', '160k',
+      '-movflags', '+faststart',
+      'clipa-legendado.mp4'
+    );
+    ffProg = null;
+    if (state.cancel) return;
+    const data = ffmpeg.FS('readFile', 'clipa-legendado.mp4');
+    [inName, 'legenda.ass', 'DejaVuSans-Bold.ttf', 'clipa-legendado.mp4']
+      .forEach(f => { try { ffmpeg.FS('unlink', f); } catch (_) {} });
+    if (!data || data.length < 10000) throw new Error('O MP4 saiu vazio. ' + ffLog.slice(-3).join(' '));
+    const blob = new Blob([data.buffer], { type: 'video/mp4' });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'clipa-video-com-legendas.' + ext;
+    a.download = 'clipa-legendado.mp4';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    showProg(1, `Pronto · ${W}×${H} · ${fmtClock((Date.now() - t0) / 1000)}`);
-    toast(outBlob
-      ? `MP4 exportado em ${W}×${H} a 30 fps, com áudio e legendas.`
-      : `Exportado em ${ext.toUpperCase()} (o FFmpeg não carregou para converter em MP4; confira a internet e tente de novo).`);
-  } catch (error) {
-    console.error(error);
-    toast('Falha na exportação: ' + (error.message || error), true);
-    try {
-      if (job.recorder && job.recorder.state !== 'inactive') job.recorder.stop();
-      await Promise.race([stopped, new Promise(r => setTimeout(r, 1500))]);
-    } catch (_) {}
-  } finally {
-    try { if (job.exportVideo) job.exportVideo.pause(); } catch (_) {}
-    try { job.stream?.getTracks().forEach(t => t.stop()); } catch (_) {}
-    if (job.exportVideo) {
-      const oldUrl = job.exportVideo.src;
-      job.exportVideo.removeAttribute('src');
-      job.exportVideo.load();
-      job.exportVideo.remove();
-      try { URL.revokeObjectURL(oldUrl); } catch (_) {}
+    showStatus(1, `Pronto! MP4 ${outW}×${outH} baixado em ${fmt((Date.now() - statusT0) / 1000)}.`);
+    toast('MP4 com legenda baixado.');
+  } catch (err) {
+    console.error(err);
+    if (!state.cancel) {
+      showStatus(0, 'Falha ao gerar o MP4: ' + (err.message || err) + ' — toque em baixar para tentar de novo.');
+      toast('Falha ao gerar o MP4. Tente de novo.', true);
     }
-    chunks = [];
-    if (activeExport === job) activeExport = null;
-    keepAwake(false);
-    setExporting(false);
-    redraw();
+    ff = null; /* próxima tentativa recarrega o FFmpeg limpo */
+  } finally {
+    state.busy = false;
+    $('#exportBtn').disabled = false;
+    try { if (wake) await wake.release(); } catch (_) {}
   }
 };
 
 addEventListener('beforeunload', e => { if (state.busy) { e.preventDefault(); e.returnValue = ''; } });
-/* GitHub Pages não manda COOP/COEP; o sw.js desta pasta adiciona
-   os cabeçalhos para o FFmpeg multi-thread funcionar (igual ao
-   Moldurar Vídeos). Na primeira visita recarrega uma vez já
-   isolado; sem isolamento, o FFmpeg cai no single-thread. */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(async () => {
-      if (!window.crossOriginIsolated && !sessionStorage.getItem('clipa-coi')) {
-        sessionStorage.setItem('clipa-coi', '1');
-        await navigator.serviceWorker.ready;
-        location.reload();
-      }
-    }).catch(() => {});
-  });
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));
 }
+fitCap();
 </script>
 </body>
 </html>
