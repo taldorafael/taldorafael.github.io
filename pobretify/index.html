@@ -516,10 +516,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 <script>
 (() => {
 'use strict';
-/* Pobretify v35 — estrutura/style/ícones/imagens novos do zero, clone Spotify, um HTML só, sem api/. Dados direto dos dois servidores
+/* Pobretify v36 — estrutura/style/ícones/imagens novos do zero, clone Spotify, um HTML só, sem api/. Dados direto dos dois servidores
    Piped vivos em corrida; quem toca é o player oficial do YouTube.
    Biblioteca nas mesmas chaves onda2. das versões anteriores. */
-const APP_VERSION = 'v35';
+const APP_VERSION = 'v36';
 if (!Promise.any) Promise.any = ps => new Promise((res, rej) => {
   const list = [...ps], errs = []; let left = list.length;
   if (!left) return rej(new Error('All promises were rejected'));
@@ -613,13 +613,22 @@ const ic = (name, size = 20) =>
 function upgradeImg(u, big) {
   u = String(u || '');
   if (!u) return '';
-  if (/googleusercontent\.com/.test(u)) {
-    const size = big ? 720 : 360;
-    if (/=[swh]\d+/.test(u)) return u.replace(/=[^/?#]+$/, '=w' + size + '-h' + size);
+  if (/studio_square_thumbnail/.test(u)) return u; /* assinada: não mexer */
+  const size = big ? 720 : 360;
+  /* Foto de artista vem pelo proxy do Piped:
+     proxy.../<token>=s160-c-k-...?host=yt3.googleusercontent.com
+     Só o tamanho (=s160) pode mudar; o ?host= é o servidor real e
+     nunca pode ser tocado (era o bug "Invalid host provided"). */
+  if (/[?&]host=/.test(u)) {
+    return u.replace(/=s\d+/, '=s' + size)
+            .replace(/=w\d+-h\d+/, '=w' + size + '-h' + size);
+  }
+  if (/googleusercontent\.com|ggpht\.com/.test(u)) {
+    if (/=[swh]\d+/.test(u))
+      return u.replace(/=[swh]\d+(?:-h\d+)?/, '=w' + size + '-h' + size);
     return u + '=w' + size + '-h' + size;
   }
-  if (/studio_square_thumbnail/.test(u)) return u; /* assinada: não mexer */
-  return u.replace(/=w\d+-h\d+/, '=w' + (big ? 720 : 360) + '-h' + (big ? 720 : 360));
+  return u.replace(/=w\d+-h\d+/, '=w' + size + '-h' + size);
 }
 function artUri(label, h, sub) {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'>
@@ -641,7 +650,7 @@ function imgOf(it, big) {
   if (!it) return '';
   if (it.art) return it.art;
   const img = it.img || '';
-  const square = /googleusercontent\.com|studio_square_thumbnail/.test(img);
+  const square = /googleusercontent\.com|ggpht\.com|studio_square_thumbnail|[?&]host=/.test(img);
   if (square) return upgradeImg(img, big);
   if (it.v) {
     if (SAVE_DATA || store.get('coverQ', 'alta') === 'economia') return 'https://i.ytimg.com/vi/' + it.v + '/mqdefault.jpg';
@@ -654,6 +663,16 @@ window.__imgErr = function (el) {
   const s = el.src || '';
   if (/maxresdefault/.test(s)) el.src = s.replace('maxresdefault', 'hqdefault');
   else if (/hqdefault/.test(s)) el.src = s.replace('hqdefault', 'mqdefault');
+  else if (/proxy\./.test(s) && !el.dataset.fbk) {
+    /* Proxy recusou: monta a foto direto no servidor do Google. */
+    el.dataset.fbk = '1';
+    try {
+      const url = new URL(s);
+      const host = url.searchParams.get('host');
+      const real = host && /googleusercontent|ggpht|ytimg/.test(host) ? host : 'yt3.googleusercontent.com';
+      el.src = 'https://' + real + url.pathname.replace(/=s\d+/, '=s720');
+    } catch { el.style.opacity = '0'; }
+  }
   else el.style.opacity = '0';
 };
 window.__imgLoad = function (el) {
